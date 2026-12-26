@@ -14,8 +14,18 @@ export default function AuditLog({ currentUser }) {
   const lang = String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
   const role = String(currentUser?.role || "").toLowerCase();
 
-  // Only admins and school admins can view audit logs
-  if (!["admin", "school_admin", "vice_principal", "accountant", "accounting_manager"].includes(role)) {
+  const allowed = ["admin", "school_admin", "vice_principal", "accountant", "accounting_manager"].includes(role);
+
+  useEffect(() => {
+    if (!allowed) { setLoading(false); return; }
+    let active = true;
+    api.get("/school/audit-logs?limit=200")
+      .then((r) => { if (active) setLogs(r.data.auditLogs || []); setLoading(false); })
+      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load audit logs."); setLoading(false); } });
+    return () => { active = false; };
+  }, [allowed]);
+
+  if (!allowed) {
     return (
       <section style={{ padding: 40, textAlign: "center", color: "#6a7e8c" }}>
         <ShieldCheck size={48} style={{ opacity: 0.4, marginBottom: 16 }} />
@@ -23,15 +33,6 @@ export default function AuditLog({ currentUser }) {
       </section>
     );
   }
-
-  useEffect(() => {
-    let active = true;
-    api.get("/school/audit-logs?limit=200")
-      .then((r) => { if (active) setLogs(r.data.auditLogs || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load audit logs."); setLoading(false); } });
-    return () => { active = false; };
-  }, [role]);
-
   if (loading) return <p>جارٍ تحميل سجل التعديلات...</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 

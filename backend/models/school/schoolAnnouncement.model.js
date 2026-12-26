@@ -20,7 +20,7 @@ const schoolAnnouncementSchema = new mongoose.Schema(
     publishAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, default: null },
     isPinned: { type: Boolean, default: false },
-    attachmentUrl: { type: String, trim: default: "" },
+    attachmentUrl: { type: String, trim: true, default: "" },
     readBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   },
   { timestamps: true }

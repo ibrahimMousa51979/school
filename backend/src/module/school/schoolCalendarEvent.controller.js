@@ -46,7 +46,7 @@ export const listCalendarEvents = async (req, res) => {
       .populate("targetStages", "name code")
       .populate("targetClassrooms", "name section academicYear")
       .sort({ startDate: 1 })
-      .limit(Number(limit));
+      .limit(Math.min(Math.max(Number(limit) || 100, 1), 500));
 
     return res.json({ events });
   } catch (error) {

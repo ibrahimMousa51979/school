@@ -50,7 +50,7 @@ export const createTimetableEntry = async (req, res) => {
     await entry.populate("classroom subject teacher");
     return res.status(201).json({ entry });
   } catch (error) {
-    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "A timetable entry already exists." : "Unable to create timetable entry.", error: error.message });
+    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "A timetable entry already exists." : "Unable to create timetable entry." });
   }
 };
 
@@ -90,7 +90,7 @@ export const createExam = async (req, res) => {
     await exam.populate("classroom subject");
     return res.status(201).json({ exam });
   } catch (error) {
-    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "This exam already exists." : "Unable to create exam.", error: error.message });
+    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "This exam already exists." : "Unable to create exam." });
   }
 };
 
@@ -115,7 +115,7 @@ export const listMarks = async (req, res) => {
   }
   if (req.user.role === "teacher") {
     const assignments = await teachingAssignmentModel.find({ teacher: req.user._id }).select("classroom subject");
-    filter.exam = { $in: await schoolExamModel.find({ $or: assignments.map((item) => ({ classroom: item.classroom, subject: item.subject })) }).distinct("_id") };
+    filter.exam = { $in: assignments.length ? await schoolExamModel.find({ $or: assignments.map((item) => ({ classroom: item.classroom, subject: item.subject })) }).distinct("_id") : [] };
   }
   if (["supervisor", "floor_supervisor"].includes(req.user.role)) {
     const classFilter = req.user.role === "supervisor" ? { supervisor: req.user._id } : { floorSupervisor: req.user._id };

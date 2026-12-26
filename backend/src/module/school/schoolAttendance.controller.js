@@ -52,14 +52,14 @@ async function recordMovement(req, res, type) {
     if (type === "out" && last?.type !== "in") return res.status(409).json({ message: "Student must check in before checking out.", record });
     if (type === "in") record.checkIn ||= at;
     if (type === "in" && ["Absent", "Excused"].includes(record.status)) record.status = req.body?.late ? "Late" : "Present";
-    else record.checkOut = at;
+    if (type === "out") record.checkOut = at;
     record.movements.push({ type, timestamp: at, recordedBy: req.user?._id, method });
     if (req.body?.note) record.note = String(req.body.note).trim();
     await record.save();
     await record.populate("student", "admissionNumber firstName lastName");
     return res.status(200).json({ message: `Student check-${type} recorded.`, record });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to record student attendance.", error: error.message });
+    return res.status(500).json({ message: "Unable to record student attendance." });
   }
 }
 export const studentCheckIn = (req, res) => recordMovement(req, res, "in");
@@ -102,7 +102,7 @@ export const listStudentAttendance = async (req, res) => {
     const records = await studentAttendanceModel.find(filter).populate("student", "admissionNumber firstName lastName").populate("classroom", "name section").sort({ date: -1, checkIn: -1 }).limit(2000);
     return res.json({ count: records.length, records });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to list student attendance.", error: error.message });
+    return res.status(500).json({ message: "Unable to list student attendance." });
   }
 };
 
@@ -130,7 +130,7 @@ export const markClassAttendance = async (req, res) => {
     }
     return res.json({ message: "Class attendance saved.", count: entries.length });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to save class attendance.", error: error.message });
+    return res.status(500).json({ message: "Unable to save class attendance." });
   }
 };
 

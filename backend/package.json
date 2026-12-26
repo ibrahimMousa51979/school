@@ -18,10 +18,15 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.2",
     "nodemailer": "^10.6.6",
-    "nodemon": "^3.1.14",
     "socket.io": "^4.8.0"
   },
   "description": "Independent API and MongoDB database for Al Rawda Al Muhammadiyah International School.",
   "main": "index.js",
-  "keywords": []
+  "keywords": [],
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

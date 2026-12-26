@@ -25,7 +25,7 @@ const schoolBehaviorSchema = new mongoose.Schema(
     classroom: { type: mongoose.Schema.Types.ObjectId, ref: "SchoolClass" },
     date: { type: Date, default: Date.now },
     parentNotified: { type: Boolean, default: false },
-    actionTaken: { type: String, trim: default: "" },
+    actionTaken: { type: String, trim: true, default: "" },
   },
   { timestamps: true }
 );

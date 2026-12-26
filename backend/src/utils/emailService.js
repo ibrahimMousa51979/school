@@ -11,7 +11,7 @@ export const createEmailTransporter = () => {
       pass: process.env.SMTP_PASS,
     },
     tls: {
-      rejectUnauthorized: false,
+      rejectUnauthorized: true,
     },
   });
 
@@ -42,7 +42,7 @@ export const sendPasswordResetEmail = async ({ email, code, language = "ar" }) =
   const template = emailTemplates.passwordReset({ code, language });
 
   return await sendEmail({
-    to: email,
+    to,
     subject: language === "ar" ? "إعادة تعيين كلمة المرور - مدرسة الروضة المحمدية" : "Password Reset - Al Rawda School",
     html: template.html,
     text: template.text,
@@ -53,7 +53,7 @@ export const sendAnnouncementEmail = async ({ to, announcement, language = "ar" 
   const template = emailTemplates.announcement({ announcement, language });
 
   return await sendEmail({
-    to: email,
+    to,
     subject: language === "ar"
       ? `إعلان مدرسي: ${announcement.title}`
       : `School Announcement: ${announcement.title}`,
@@ -66,7 +66,7 @@ export const sendPaymentReminderEmail = async ({ to, invoice, language = "ar" })
   const template = emailTemplates.paymentReminder({ invoice, language });
 
   return await sendEmail({
-    to: email,
+    to,
     subject: language === "ar"
       ? `تذكير بسداد الفاتورة المدرسية - ${invoice.invoiceNumber}`
       : `Payment Reminder - Invoice ${invoice.invoiceNumber}`,
@@ -79,7 +79,7 @@ export const sendWelcomeEmail = async ({ to, name, role, language = "ar" }) => {
   const template = emailTemplates.welcome({ name, role, language });
 
   return await sendEmail({
-    to: email,
+    to,
     subject: language === "ar" ? "مرحباً بك في مدرسة الروضة المحمدية" : "Welcome to Al Rawda School",
     html: template.html,
     text: template.text,

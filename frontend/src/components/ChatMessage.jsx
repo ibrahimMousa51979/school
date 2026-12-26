@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, CheckDouble, Clock } from "lucide-react";
+import { Check, CheckCheck, Clock } from "lucide-react";
 
 export default function ChatMessage({ message, me, lang = "ar" }) {
   const [status, setStatus] = useState(message.readBy?.includes(me) ? "read" : "sent");
@@ -37,7 +37,7 @@ export default function ChatMessage({ message, me, lang = "ar" }) {
           justifyContent: isMine ? "flex-end" : "flex-start",
         }}>
           <span style={{ fontSize: "0.72rem", color: isMine ? "#15803d" : "#6a7e8c" }}>{time}</span>
-          {isMine && status === "read" && <CheckDouble size={12} color="#16a34a" />}
+          {isMine && status === "read" && <CheckCheck size={12} color="#16a34a" />}
           {isMine && status === "sent" && <Check size={12} color="#6a7e8c" />}
           {isMine && status === "pending" && <Clock size={12} color="#6a7e8c" />}
         </div>

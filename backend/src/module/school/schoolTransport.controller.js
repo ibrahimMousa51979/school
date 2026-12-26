@@ -25,7 +25,7 @@ export const createBus = async (req, res) => {
     const bus = await schoolBusModel.create({ busNumber, plateNumber, capacity: Number(capacity), driver: driver || null, supervisor: supervisor || null, route: route || null, inspectionDue: inspectionDue || null });
     return res.status(201).json({ bus });
   } catch (error) {
-    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "Bus number or plate is already registered." : "Unable to create bus.", error: error.message });
+    return res.status(error.code === 11000 ? 409 : 500).json({ message: error.code === 11000 ? "Bus number or plate is already registered." : "Unable to create bus." });
   }
 };
 
@@ -38,7 +38,7 @@ export const createBusRoute = async (req, res) => {
     const route = await schoolBusRouteModel.create({ name, area, stops: orderedStops });
     return res.status(201).json({ route });
   } catch (error) {
-    return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to create route.", error: error.message });
+    return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to create route." });
   }
 };
 
@@ -54,7 +54,7 @@ export const assignStudentTransport = async (req, res) => {
     const assignment = await studentTransportModel.findOneAndUpdate({ student, active: true }, { $set: { bus, route, stopName, active: true } }, { new: true, upsert: true, runValidators: true });
     return res.status(201).json({ assignment });
   } catch (error) {
-    return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to assign student transport.", error: error.message });
+    return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to assign student transport." });
   }
 };
 
@@ -72,7 +72,7 @@ export const recordBusTripEvent = async (req, res) => {
     const event = await schoolBusTripEventModel.create({ bus, student, direction, timestamp: timestamp ? new Date(timestamp) : new Date(), method, recordedBy: req.user?._id || null });
     return res.status(201).json({ event });
   } catch (error) {
-    return res.status(500).json({ message: "Unable to record bus movement.", error: error.message });
+    return res.status(500).json({ message: "Unable to record bus movement." });
   }
 };
 

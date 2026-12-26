@@ -7,8 +7,8 @@ const schoolAuditLogSchema = new mongoose.Schema(
     entity: { type: String, required: true, trim: true },
     entityId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
     changes: { type: mongoose.Schema.Types.Mixed, default: {} },
-    ipAddress: { type: String, trim: default: "" },
-    userAgent: { type: String, trim: default: "" },
+    ipAddress: { type: String, trim: true, default: "" },
+    userAgent: { type: String, trim: true, default: "" },
     timestamp: { type: Date, default: Date.now, index: true },
   },
   { timestamps: true }

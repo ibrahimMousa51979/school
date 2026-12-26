@@ -6,7 +6,7 @@ const router = Router();
 const signedIn = authenticate;
 
 router.post("/create-intent", signedIn, payment.createPaymentIntent);
-router.post("/confirm", signedIn, payment.confirmPayment);
+router.post("/confirm", signedIn, restrictTo("admin", "school_admin", "vice_principal", "accountant", "accounting_manager"), payment.confirmPayment);
 router.post("/manual", signedIn, restrictTo("admin", "school_admin", "vice_principal", "accountant", "accounting_manager", "receptionist"), payment.recordManualPayment);
 router.post("/:id/upload-proof", signedIn, payment.uploadPaymentProof);
 router.patch("/:id/verify", signedIn, restrictTo("admin", "school_admin", "vice_principal", "accountant", "accounting_manager"), payment.verifyPayment);

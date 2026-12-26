@@ -22,9 +22,10 @@ export default function DocumentManager({ currentUser }) {
     return () => { active = false; };
   }, []);
 
-  const downloadDoc = async (id) => {
+  const downloadDoc = async (doc) => {
     try {
-      await api.post(`/school/documents/${id}/access`);
+      await api.post(`/school/documents/${doc._id}/access`);
+      if (doc.fileUrl) window.open(doc.fileUrl, "_blank", "noopener,noreferrer");
       setNotice("تم تسجيل الوصول للمستند.");
     } catch (e) {
       setError("Unable to log access.");
@@ -70,7 +71,7 @@ export default function DocumentManager({ currentUser }) {
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button
                   type="button"
-                  onClick={() => downloadDoc(doc._id)}
+                  onClick={() => downloadDoc(doc)}
                   style={{
                     background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 6, padding: "6px 10px",
                     cursor: "pointer", fontSize: "0.85rem", color: "#17364b",

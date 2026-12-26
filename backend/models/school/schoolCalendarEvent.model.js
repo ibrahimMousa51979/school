@@ -18,7 +18,7 @@ const schoolCalendarEventSchema = new mongoose.Schema(
     targetStages: [{ type: mongoose.Schema.Types.ObjectId, ref: "SchoolStage" }],
     targetClassrooms: [{ type: mongoose.Schema.Types.ObjectId, ref: "SchoolClass" }],
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    location: { type: String, trim: default: "" },
+    location: { type: String, trim: true, default: "" },
   },
   { timestamps: true }
 );

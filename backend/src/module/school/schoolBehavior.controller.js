@@ -42,6 +42,27 @@ export const listBehaviors = async (req, res) => {
       if (to) filter.date.$lte = new Date(to);
     }
 
+    if (req.user.role === "parent") {
+      const { schoolGuardianModel } = await import("../../../models/school/schoolGuardian.model.js");
+      const guardian = await schoolGuardianModel.findOne({ user: req.user._id });
+      if (!guardian) return res.json({ behaviors: [] });
+      filter.student = { $in: guardian.students };
+    } else if (req.user.role === "student") {
+      filter.student = req.user.studentId;
+    }
+
+    const behaviors = await schoolBehaviorModel.find(filter)
+      .populate("student", "admissionNumber firstName lastName")
+      .populate("recordedBy", "name employeeId role")
+      .populate("classroom", "name section academicYear")
+      .sort({ date: -1 })
+      .limit(Math.min(Math.max(Number(limit) || 100, 1), 500));
+
+    return res.json({ behaviors });
+  } catch (error) {
+    return handleError(res, error, "Unable to load behavior records.");
+  }
+};
 export const createBehavior = async (req, res) => {
   try {
     const {
@@ -125,6 +146,14 @@ export const getBehaviorSummary = async (req, res) => {
     const { student, from, to } = req.query || {};
     const filter = {};
     if (student) filter.student = student;
+    if (req.user.role === "parent") {
+      const { schoolGuardianModel } = await import("../../../models/school/schoolGuardian.model.js");
+      const guardian = await schoolGuardianModel.findOne({ user: req.user._id });
+      if (!guardian) return res.json({ positive: 0, negative: 0, byCategory: [] });
+      filter.student = student && guardian.students.some((id) => String(id) === String(student)) ? student : { $in: guardian.students };
+    } else if (req.user.role === "student") {
+      filter.student = req.user.studentId;
+    }
     if (from || to) {
       filter.date = {};
       if (from) filter.date.$gte = new Date(from);
@@ -147,24 +176,3 @@ export const getBehaviorSummary = async (req, res) => {
   }
 };
 
-    if (req.user.role === "parent") {
-      const { schoolGuardianModel } = await import("../../../models/school/schoolGuardian.model.js");
-      const guardian = await schoolGuardianModel.findOne({ user: req.user._id });
-      if (!guardian) return res.json({ behaviors: [] });
-      filter.student = { $in: guardian.students };
-    } else if (req.user.role === "student") {
-      filter.student = req.user.studentId;
-    }
-
-    const behaviors = await schoolBehaviorModel.find(filter)
-      .populate("student", "admissionNumber firstName lastName")
-      .populate("recordedBy", "name employeeId role")
-      .populate("classroom", "name section academicYear")
-      .sort({ date: -1 })
-      .limit(Number(limit));
-
-    return res.json({ behaviors });
-  } catch (error) {
-    return handleError(res, error, "Unable to load behavior records.");
-  }
-};

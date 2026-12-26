@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Menu, Send } from "lucide-react";
 import api from "../api/axiosClient.js";
 import { io } from "socket.io-client";
 import ChatUserList from "./ChatUserList.jsx";
@@ -19,6 +19,7 @@ export default function ChatRoom({ currentUser }) {
   const lang = String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
   const me = currentUser?._id || currentUser?.id || "";
   const socketRef = useRef(null);
+  const selectedRoomRef = useRef(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function ChatRoom({ currentUser }) {
     api.get("/school/chat/rooms").then((r) => { if (active) setRooms(r.data.rooms || []); setLoading(false); }).catch(() => { if (active) setLoading(false); });
 
     const token = localStorage.getItem("school_token");
-    const socket = io(import.meta.env.VITE_SCHOOL_API_URL || "http://localhost:3100", {
+    const socket = io((import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL) || "http://localhost:3100", {
       auth: { token },
       transports: ["websocket", "polling"],
     });
@@ -36,13 +37,13 @@ export default function ChatRoom({ currentUser }) {
     socket.on("new_message", (data) => {
       if (!active) return;
       const msg = data.message;
-      if (selectedRoom && String(msg.room) === String(selectedRoom._id)) {
-        setMessages((prev) => [...prev, msg]);
+      if (selectedRoomRef.current && String(msg.room) === String(selectedRoomRef.current._id)) {
+        setMessages((prev) => (prev.some((m) => String(m._id) === String(msg._id)) ? prev : [...prev, msg]));
       }
       setRooms((prev) => prev.map((r) => (String(r._id) === String(msg.room) ? { ...r, lastMessageAt: msg.createdAt } : r)));
     });
     socket.on("user_joined", (data) => {
-      if (active && selectedRoom && String(data.roomId) === String(selectedRoom._id)) {
+      if (active && selectedRoomRef.current && String(data.roomId) === String(selectedRoomRef.current._id)) {
         setNotice(data.user.name + (lang === "ar" ? " انضم إلى الغرفة" : " joined the room"));
         setTimeout(() => setNotice(""), 4000);
       }
@@ -78,7 +79,7 @@ export default function ChatRoom({ currentUser }) {
     }
   };
 
-  const loadMessages = async (roomId) => {
+  const loadMessages = useCallback(async (roomId) => {
     try {
       const res = await api.get(`/school/chat/rooms/${roomId}/messages`);
       setMessages(res.data.messages || []);
@@ -86,9 +87,10 @@ export default function ChatRoom({ currentUser }) {
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load messages.");
     }
-  };
+  }, []);
 
   useEffect(() => {
+    selectedRoomRef.current = selectedRoom;
     if (selectedRoom) {
       void loadMessages(String(selectedRoom._id));
       socketRef.current?.emit("join_room", String(selectedRoom._id));
@@ -103,11 +105,6 @@ export default function ChatRoom({ currentUser }) {
     setSending(true);
     setError("");
     try {
-      const res = await api.post(`/school/chat/rooms/${String(selectedRoom._id)}/messages`, {
-        content: input.trim(),
-        messageType: "text",
-      });
-      setMessages((prev) => [...prev, res.data.message]);
       setInput("");
       socketRef.current?.emit("send_message", {
         roomId: String(selectedRoom._id),

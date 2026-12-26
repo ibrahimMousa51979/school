@@ -155,7 +155,7 @@ export const listMessages = async (req, res) => {
     const messages = await schoolChatMessageModel.find(filter)
       .populate("sender", "name email employeeId role phone jobTitle")
       .sort({ createdAt: -1 })
-      .limit(Number(limit));
+      .limit(Math.min(Math.max(Number(limit) || 100, 1), 500));
 
     return res.json({ messages: messages.reverse() });
   } catch (error) {

@@ -27,5 +27,8 @@
   },
   "description": "Independent React/Vite website for Al Rawda Al Muhammadiyah International School.",
   "main": "vite.config.js",
-  "keywords": []
+  "keywords": [],
+  "engines": {
+    "node": ">=20"
+  }
 }

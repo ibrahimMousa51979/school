@@ -25,7 +25,7 @@ export const getAvailableLanguages = () => supportedLanguages;
 export const t = (req, key) => {
   const requestedLang =
     req.query?.lang ||
-    req.headers["accept-language"]?.split(",")?.slice(0, 2) ||
+    req.headers["accept-language"]?.split(",")[0]?.split("-")[0] ||
     req.user?.language ||
     "en";
 

@@ -23,7 +23,7 @@ function badRequest(message) {
 
 function handleError(res, error, fallback) {
   if (error?.code === 11000) return res.status(409).json({ message: "A record with the same unique value already exists." });
-  return res.status(error.statusCode || 500).json({ message: error.statusCode ? error.message : fallback, ...(error.statusCode ? {} : { error: error.message }) });
+  return res.status(error.statusCode || 500).json({ message: error.statusCode ? error.message : fallback });
 }
 
 function validId(value) {
@@ -64,7 +64,9 @@ export const createStage = async (req, res) => {
 
 export const updateStage = async (req, res) => {
   try {
-    const stage = await schoolStageModel.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const allowed = ["name", "code", "order", "description", "active"];
+    const updates = Object.fromEntries(Object.entries(req.body || {}).filter(([key]) => allowed.includes(key)));
+    const stage = await schoolStageModel.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
     if (!stage) return res.status(404).json({ message: "Stage not found." });
     return res.json({ stage });
   } catch (error) {

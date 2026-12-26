@@ -12,7 +12,7 @@ export function initChatSocket(httpServer) {
 
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL?.split(",") || "*",
+      origin: process.env.FRONTEND_URL?.split(",") || ["http://localhost:5174"],
       methods: ["GET", "POST"],
       credentials: true,
     },
@@ -39,7 +39,9 @@ export function initChatSocket(httpServer) {
   io.on("connection", (socket) => {
     const user = socket.user;
 
-    socket.on("join_room", (roomId) => {
+    socket.on("join_room", async (roomId) => {
+      const room = await schoolChatRoomModel.findOne({ _id: roomId, members: user._id, isActive: true }).select("_id").catch(() => null);
+      if (!room) { socket.emit("message_error", { error: "Cannot join this room." }); return; }
       socket.join(roomId);
       socket.to(roomId).emit("user_joined", { roomId, user: { id: user._id, name: user.name, role: user.role } });
     });
@@ -77,12 +79,16 @@ export function initChatSocket(httpServer) {
       }
     });
 
-    socket.on("typing", ({ roomId, isTyping }) => {
+    socket.on("typing", async ({ roomId, isTyping } = {}) => {
+      const room = await schoolChatRoomModel.findOne({ _id: roomId, members: user._id, isActive: true }).select("_id").catch(() => null);
+      if (!room) return;
       socket.to(roomId).emit("user_typing", { roomId, user: { id: user._id, name: user.name }, isTyping });
     });
 
     socket.on("mark_read", async (roomId) => {
       try {
+        const room = await schoolChatRoomModel.findOne({ _id: roomId, members: user._id, isActive: true }).select("_id").catch(() => null);
+        if (!room) return;
         await schoolChatMessageModel.updateMany(
           { room: roomId, readBy: { $ne: user._id }, isDeleted: false },
           { $addToSet: { readBy: user._id } }

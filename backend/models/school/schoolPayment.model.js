@@ -24,7 +24,7 @@ const schoolPaymentSchema = new mongoose.Schema(
     proofUploadedAt: { type: Date },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     verifiedAt: { type: Date },
-    notes: { type: String, trim: default: "" },
+    notes: { type: String, trim: true, default: "" },
     idempotencyKey: { type: String, trim: true, index: true, sparse: true },
   },
   { timestamps: true }

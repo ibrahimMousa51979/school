@@ -21,7 +21,7 @@ export const listAuditLogs = async (req, res) => {
     const logs = await schoolAuditLogModel.find(filter)
       .populate("user", "name email employeeId role")
       .sort({ timestamp: -1 })
-      .limit(Number(limit));
+      .limit(Math.min(Math.max(Number(limit) || 100, 1), 500));
 
     return res.json({ auditLogs: logs });
   } catch (error) {

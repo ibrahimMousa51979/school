@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: import.meta.env.VITE_SCHOOL_API_URL || "http://localhost:3100" });
+const api = axios.create({ baseURL: (import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL) || "http://localhost:3100" });
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("school_token");
   config.headers = config.headers ?? {};

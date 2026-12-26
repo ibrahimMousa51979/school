@@ -1,5 +1,6 @@
 import { schoolAnnouncementModel } from "../../../models/school/schoolAnnouncement.model.js";
 import { schoolAuditLogModel } from "../../../models/school/schoolAuditLog.model.js";
+import { audienceFilter, canSeeAudience, LEADER_ROLES } from "../../utils/audience.js";
 
 function badRequest(message) {
   const error = new Error(message);
@@ -41,6 +42,8 @@ export const listAnnouncements = async (req, res) => {
       if (from) filter.publishAt.$gte = new Date(from);
       if (to) filter.publishAt.$lte = new Date(to);
     }
+    Object.assign(filter, audienceFilter(req.user.role));
+    if (!LEADER_ROLES.includes(req.user.role)) filter.publishAt = { ...(filter.publishAt || {}), $lte: now };
     // Only show non-expired announcements
     filter.$or = [
       { expiresAt: null },
@@ -52,9 +55,11 @@ export const listAnnouncements = async (req, res) => {
       .populate("targetStages", "name code")
       .populate("targetClassrooms", "name section academicYear")
       .sort({ isPinned: -1, publishAt: -1 })
-      .limit(Number(limit));
+      .limit(Math.min(Math.max(Number(limit) || 100, 1), 500));
 
-    return res.json({ announcements });
+    const result = LEADER_ROLES.includes(req.user.role) ? announcements
+      : announcements.map((a) => { const o = a.toObject(); o.readBy = o.readBy.filter((id) => String(id) === String(req.user._id)); return o; });
+    return res.json({ announcements: result });
   } catch (error) {
     return handleError(res, error, "Unable to load announcements.");
   }
@@ -99,6 +104,9 @@ export const updateAnnouncement = async (req, res) => {
   try {
     const announcement = await schoolAnnouncementModel.findById(req.params.id);
     if (!announcement) return res.status(404).json({ message: "Announcement not found." });
+    if (String(announcement.author) !== String(req.user._id) && !LEADER_ROLES.includes(req.user.role)) {
+      return res.status(403).json({ message: "You can only edit your own announcements." });
+    }
 
     const allowed = ["title", "titleAr", "content", "contentAr", "priority", "audience", "targetStages", "targetClassrooms", "expiresAt", "isPinned", "attachmentUrl"];
     const changes = {};
@@ -143,15 +151,11 @@ export const markAnnouncementRead = async (req, res) => {
       ],
     });
     if (!announcement) return res.status(404).json({ message: "Announcement not found or expired." });
-
-    if (!announcement.readBy.includes(req.user._id)) {
-      announcement.readBy.push(req.user._id);
-      await announcement.save();
-    }
+    if (!canSeeAudience(req.user.role, announcement.audience)) return res.status(403).json({ message: "This announcement is not addressed to you." });
+    await schoolAnnouncementModel.updateOne({ _id: announcement._id }, { $addToSet: { readBy: req.user._id } });
 
     return res.json({ message: "Marked as read." });
   } catch (error) {
     return handleError(res, error, "Unable to mark announcement as read.");
   }
 };
-```

@@ -20,7 +20,7 @@ export const getFinanceDashboard = async (_req, res) => {
       schoolInvoiceModel.aggregate([{ $match: { status: { $in: ["unpaid", "part_paid"] } } }, { $group: { _id: null, total: { $sum: { $subtract: ["$amount", "$paidAmount"] } } } }]),
     ]);
     return res.json({ income: income[0]?.total || 0, expenses: expense[0]?.total || 0, balance: (income[0]?.total || 0) - (expense[0]?.total || 0), receivables: unpaid[0]?.total || 0 });
-  } catch (error) { return res.status(500).json({ message: "Unable to load finance dashboard.", error: error.message }); }
+  } catch (error) { return res.status(500).json({ message: "Unable to load finance dashboard." }); }
 };
 
 export const listInvoices = async (req, res) => {
@@ -44,7 +44,7 @@ export const createInvoice = async (req, res) => {
     const invoice = await schoolInvoiceModel.create({ invoiceNumber: await invoiceNumber(), student, academicYear, term, description, amount: total, currency, dueDate, createdBy: req.user._id });
     await invoice.populate("student", "admissionNumber firstName lastName");
     return res.status(201).json({ invoice });
-  } catch (error) { return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to create invoice.", error: error.message }); }
+  } catch (error) { return res.status(error.code === 11000 ? 409 : 500).json({ message: "Unable to create invoice." }); }
 };
 
 export const recordInvoicePayment = async (req, res) => {
@@ -53,18 +53,31 @@ export const recordInvoicePayment = async (req, res) => {
     const payment = Number(amount);
     const invoice = await schoolInvoiceModel.findById(req.params.id);
     if (!invoice || invoice.status === "cancelled") return fail(res, "Open invoice not found.", 404);
-    if (!Number.isFinite(payment) || payment <= 0 || payment > invoice.amount - invoice.paidAmount) return fail(res, "Payment must be positive and cannot exceed the outstanding balance.");
-    invoice.paidAmount = Number((invoice.paidAmount + payment).toFixed(2));
-    invoice.status = invoice.paidAmount >= invoice.amount ? "paid" : "part_paid";
-    await invoice.save();
-    const transaction = await schoolFinanceTransactionModel.create({
+    const rounded = Number(payment.toFixed(2));
+    if (!Number.isFinite(payment) || rounded <= 0 || rounded > Number((invoice.amount - invoice.paidAmount).toFixed(2))) return fail(res, "Payment must be positive and cannot exceed the outstanding balance.");
+    if (!["cash", "bank_transfer", "card", "cheque", "other"].includes(paymentMethod)) return fail(res, "Invalid payment method.");
+    const paidAt = date ? new Date(date) : new Date();
+    if (!Number.isFinite(paidAt.getTime())) return fail(res, "Invalid payment date.");
+    // Atomic claim: only succeeds if paidAmount is still what we read.
+    const claimed = await schoolInvoiceModel.findOneAndUpdate(
+      { _id: invoice._id, paidAmount: invoice.paidAmount, status: { $ne: "cancelled" } },
+      { $set: { paidAmount: Number((invoice.paidAmount + rounded).toFixed(2)), status: invoice.paidAmount + rounded >= invoice.amount ? "paid" : "part_paid" } },
+      { new: true },
+    );
+    if (!claimed) return fail(res, "Invoice changed while recording payment. Please retry.", 409);
+    Object.assign(invoice, claimed.toObject());
+    let transaction;
+    try { transaction = await schoolFinanceTransactionModel.create({
       reference: await transactionNumber(), kind: "income", category: "Tuition payment",
       description: description || `Payment for invoice ${invoice.invoiceNumber}`,
-      amount: payment, currency: invoice.currency, date: date || new Date(),
+      amount: rounded, currency: invoice.currency, date: paidAt,
       student: invoice.student, invoice: invoice._id, paymentMethod, createdBy: req.user._id,
-    });
+    }); } catch (e) {
+      await schoolInvoiceModel.findByIdAndUpdate(invoice._id, { $set: { paidAmount: Number((invoice.paidAmount - rounded).toFixed(2)), status: invoice.paidAmount - rounded > 0 ? "part_paid" : "unpaid" } });
+      throw e;
+    }
     return res.status(201).json({ message: "Payment recorded.", invoice, transaction });
-  } catch (error) { return res.status(500).json({ message: "Unable to record payment.", error: error.message }); }
+  } catch (error) { return res.status(500).json({ message: "Unable to record payment." }); }
 };
 
 export const listTransactions = async (req, res) => {
@@ -87,6 +100,6 @@ export const createTransaction = async (req, res) => {
     if (student && !await schoolStudentModel.exists({ _id: student })) return fail(res, "Student not found.", 404);
     const transaction = await schoolFinanceTransactionModel.create({ reference: await transactionNumber(), kind, category, description, amount: total, currency, date: date || new Date(), paymentMethod, student: student || null, createdBy: req.user._id });
     return res.status(201).json({ transaction });
-  } catch (error) { return res.status(500).json({ message: "Unable to post transaction.", error: error.message }); }
+  } catch (error) { return res.status(500).json({ message: "Unable to post transaction." }); }
 };
 

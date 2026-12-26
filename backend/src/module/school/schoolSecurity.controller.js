@@ -17,7 +17,7 @@ export const registerVisitor = async (req, res) => {
       host: host || null, student: student || null, enteredBy: req.user._id,
     });
     return res.status(201).json({ message: "Visitor checked in. Issue this temporary badge:", visitor });
-  } catch (error) { return res.status(500).json({ message: "Unable to register visitor.", error: error.message }); }
+  } catch (error) { return res.status(500).json({ message: "Unable to register visitor." }); }
 };
 
 export const checkoutVisitor = async (req, res) => {

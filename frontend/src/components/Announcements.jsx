@@ -22,8 +22,7 @@ export default function Announcements({ currentUser }) {
 
   useEffect(() => {
     let active = true;
-    const audience = currentUser?.role === "parent" ? "parents" : currentUser?.role === "student" ? "students" : "all";
-    api.get(`/school/announcements?audience=${audience}&limit=100`)
+    api.get(`/school/announcements?limit=100`)
       .then((r) => { if (active) setAnnouncements(r.data.announcements || []); setLoading(false); })
       .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load announcements."); setLoading(false); } });
     return () => { active = false; };
@@ -93,7 +92,7 @@ export default function Announcements({ currentUser }) {
               <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, color: "#17364b", marginBottom: 10 }}>{content}</div>
               {ann.attachmentUrl && (
                 <div style={{ fontSize: "0.85rem", color: "#577080", marginBottom: 8 }}>
-                  📎 <a href={ann.attachmentUrl} target="_blank" rel="noreferrer" style={{ color: "#176b49", textDecoration: "underline" }}>{lang === "ar" : "عرض المرفق" : "View attachment"}</a>
+                  📎 <a href={ann.attachmentUrl} target="_blank" rel="noreferrer" style={{ color: "#176b49", textDecoration: "underline" }}>{lang === "ar" ? "عرض المرفق" : "View attachment"}</a>
                 </div>
               )}
               <button
