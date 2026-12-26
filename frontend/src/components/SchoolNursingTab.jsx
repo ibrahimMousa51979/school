@@ -1,0 +1,18 @@
+import {useCallback,useEffect,useState} from "react";
+import {HeartPulse} from "lucide-react";
+import api from "../api/axiosClient.js";
+const outcomes={returned_to_class:"العودة إلى الفصل",sent_home:"العودة للمنزل",referred_for_help:"طلب مساعدة / إحالة"};
+const card={background:"#fff",border:"1px solid #dbe4e8",borderRadius:12,padding:18};
+export default function SchoolNursingTab({user}){
+ const [students,setStudents]=useState([]),[visits,setVisits]=useState([]),[error,setError]=useState(""),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
+ const [form,setForm]=useState({student:"",reason:"",actionTaken:"",guardianContacted:false,disposition:"returned_to_class"});
+ const load=useCallback(async()=>{setLoading(true);try{const {data}=await api.get("/school/clinic");setStudents(data.students||[]);setVisits(data.visits||[]);setError("");}catch(e){setError(e.response?.data?.message||"تعذر تحميل سجل العيادة.");}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();},[load]);
+ const change=e=>{const {name,value,checked,type}=e.target;setForm(old=>({...old,[name]:type==="checkbox"?checked:value}));};
+ async function save(e){e.preventDefault();setSaving(true);setError("");setNotice("");try{await api.post("/school/clinic/visits",form);setForm({student:"",reason:"",actionTaken:"",guardianContacted:false,disposition:"returned_to_class"});setNotice("تم حفظ الزيارة.");await load();}catch(err){setError(err.response?.data?.message||"تعذر حفظ الزيارة.");}finally{setSaving(false);}}
+ return <section style={{display:"grid",gap:16}}><header style={card}><h2><HeartPulse/> العيادة المدرسية والتمريض</h2><p>سجل مختصر للزيارة؛ لا تكتبي تشخيصًا أو تفاصيل طبية حساسة هنا.</p><small>الصلاحية للتمريض وإدارة المدرسة. السجل يعرض آخر 90 يومًا.</small></header>
+ <form onSubmit={save} style={{...card,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>
+ <label>الطالب<select name="student" value={form.student} onChange={change} required><option value="">اختاري الطالب</option>{students.map(s=><option key={s._id} value={s._id}>{s.admissionNumber} · {s.firstName} {s.lastName} · {s.classroom?.name||""}</option>)}</select></label>
+ <label>سبب الزيارة<input name="reason" value={form.reason} onChange={change} minLength={2} maxLength={250} required/></label><label>ملاحظة الإجراء<input name="actionTaken" value={form.actionTaken} onChange={change} maxLength={250}/></label><label>النتيجة<select name="disposition" value={form.disposition} onChange={change}><option value="returned_to_class">العودة إلى الفصل</option><option value="sent_home">العودة للمنزل</option><option value="referred_for_help">طلب مساعدة / إحالة</option></select></label><label><input type="checkbox" name="guardianContacted" checked={form.guardianContacted} onChange={change}/> تم التواصل مع ولي الأمر</label><button className="btn" disabled={saving}>{saving?"جارٍ الحفظ…":"حفظ الزيارة"}</button></form>
+ {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}<section style={card}><h3>الزيارات الأخيرة{user?.name?" · "+user.name:""}</h3>{loading?<p>جارٍ التحميل…</p>:!visits.length?<p>لا توجد زيارات مسجلة.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%"}}><thead><tr>{["التاريخ","الطالب","السبب","الإجراء","ولي الأمر","النتيجة","المسجل"].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{visits.map(v=><tr key={v._id}>{[new Date(v.visitAt).toLocaleString("ar"),(v.student?.firstName||"")+" "+(v.student?.lastName||""),v.reason,v.actionTaken||"—",v.guardianContacted?"تم التواصل":"لا",outcomes[v.disposition],v.attendedBy?.name||""].map((x,i)=><td key={i}>{x}</td>)}</tr>)}</tbody></table></div>}</section></section>;
+}
