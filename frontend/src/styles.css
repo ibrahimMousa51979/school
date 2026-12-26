@@ -29,3 +29,99 @@
 .home-modules header p{color:#577080}
 /* Keep label text and its control apart (e.g. language selector) */
 .portalbar label,.hero-content label{display:inline-flex;align-items:center;gap:8px}
+
+/* ===== UI improvement: lighter theme, sidebar navigation, spacing, mobile ===== */
+:root{--ink:#17364b;--muted:#5b7183;--line:#dbe6ee;--brand:#176b49;--brand-dark:#0f5138;--brand-soft:#e7f4ec;--accent:#d4a94e;--bg:#eef4f7;--card:#fff;--radius:14px;--shadow:0 6px 22px rgba(20,56,80,.07)}
+body{background:var(--bg);line-height:1.6}
+button{font:inherit}
+:focus-visible{outline:3px solid #9fd3b4;outline-offset:2px}
+
+/* Buttons (previously unstyled) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;min-height:44px;transition:background .15s,transform .15s}
+.btn:hover{background:var(--brand-dark)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{background:var(--brand-soft);border-color:#bcd8c6}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+
+/* Top bar: lighter, sticky */
+.portalbar{background:linear-gradient(120deg,#123348,#176b49);position:sticky;top:0;z-index:20;box-shadow:0 4px 16px rgba(10,40,60,.18)}
+.portalbar select{padding:7px 10px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff14;color:#fff}
+.portalbar select option{color:var(--ink)}
+.portalcontent{max-width:1440px;margin:20px auto 40px;padding:0 18px}
+
+/* Management layout: sidebar + content (RTL/LTR aware via grid order) */
+.mgmt-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start}
+.mgmt-sidebar{position:sticky;top:84px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;max-height:calc(100vh - 104px);overflow-y:auto}
+.mgmt-sidebar nav{display:grid;gap:4px}
+.side-nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:start;background:transparent;border:0;border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;font-weight:600;min-height:44px}
+.side-nav-item svg{flex:none;color:var(--muted)}
+.side-nav-item:hover{background:var(--brand-soft)}
+.side-nav-item.active{background:var(--brand);color:#fff}
+.side-nav-item.active svg{color:#fff}
+.nav-toggle{display:none}
+.mgmt-main{display:grid;gap:18px;min-width:0}
+.mgmt-header h2{margin:0 0 4px;font-size:1.55rem}
+.mgmt-header p{margin:0;color:var(--muted)}
+
+/* Overview stat + module cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat-card{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.stat-card small{color:var(--muted);font-weight:600}
+.stat-value{font-size:1.7rem;font-weight:800;color:var(--ink)}
+.home-modules{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.home-modules header h3{margin:0 0 4px}
+.home-modules header p{margin:0}
+.home-module-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.home-module-card{padding:20px;border-radius:var(--radius);gap:8px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.home-module-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,56,80,.12)}
+.module-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--brand-soft);color:var(--brand)}
+
+/* Forms: card container, roomier fields */
+.mgmt-main form,.portalcontent form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.field-label{display:grid;gap:6px;font-size:.92rem;font-weight:600;color:var(--ink)}
+input,select,textarea{font:inherit;color:var(--ink)}
+.mgmt-main input,.mgmt-main select,.mgmt-main textarea,.portalcontent input,.portalcontent select,.portalcontent textarea{padding:11px 12px!important;border:1px solid #c3d3de!important;border-radius:10px!important;background:#fbfdff;min-height:44px}
+.mgmt-main input:focus,.mgmt-main select:focus,.mgmt-main textarea:focus,.portalcontent input:focus,.portalcontent select:focus,.portalcontent textarea:focus{outline:3px solid #cdeeda;border-color:var(--brand)!important;background:#fff}
+.password-input{position:relative;display:flex}
+.password-input input{flex:1}
+.password-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:36px;height:36px}
+
+/* Tables: roomier, striped, sticky header, scroll on small screens */
+.records-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.records-table{border-collapse:collapse;width:100%;min-width:560px}
+.records-table th{text-align:start;padding:13px 14px;background:#f0f6f2;color:var(--ink);border-bottom:2px solid var(--line);font-weight:800;white-space:nowrap}
+.records-table td{padding:12px 14px;border-bottom:1px solid #e7eef3;vertical-align:middle}
+.records-table tbody tr:nth-child(even){background:#f8fbfc}
+.records-table tbody tr:hover{background:var(--brand-soft)}
+table{font-size:.96rem}
+
+/* Parent portal + generic sections as cards */
+.space-y-6{display:grid;gap:18px}
+.space-y-6>section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.text-red-600{color:#b42318}
+.school-brand-banner{border-radius:18px;box-shadow:var(--shadow);margin-bottom:0}
+.about>div{border-radius:18px}
+
+/* Mobile: sidebar becomes a toggleable panel above content */
+@media(max-width:900px){
+  .mgmt-layout{grid-template-columns:1fr;gap:14px}
+  .nav-toggle{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:800;color:var(--ink);cursor:pointer;box-shadow:var(--shadow);min-height:48px}
+  .mgmt-sidebar{display:none;position:static;max-height:none}
+  .mgmt-sidebar.open{display:block}
+  .mgmt-sidebar nav{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .portalcontent{padding:0 12px;margin-top:14px}
+  .portalbar{padding:12px 14px}
+  .home-module-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .stat-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .mgmt-main form,.portalcontent form{padding:16px}
+  .btn{width:100%}
+  .side-nav-item{padding:12px}
+}
+@media(max-width:480px){
+  .home-module-grid{grid-template-columns:1fr 1fr}
+  .home-module-card{padding:16px}
+  .mgmt-header h2{font-size:1.3rem}
+  .records-table{min-width:480px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

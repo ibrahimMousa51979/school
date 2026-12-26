@@ -11,7 +11,9 @@ import AcademicCalendar from "./AcademicCalendar";
 import BehaviorTracker from "./BehaviorTracker";
 import DocumentManager from "./DocumentManager";
 import AuditLog from "./AuditLog";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LayoutDashboard, Layers, School, GraduationCap, Users, UserCheck, ShieldCheck, Briefcase, BookOpen, ClipboardList, CalendarDays, FileText, Award, CalendarCheck, Bus, Wallet, CreditCard, Plug, Megaphone, Calendar, HeartHandshake, FolderOpen, ScrollText, Shield, Stethoscope, MessageCircle, Menu, X } from "lucide-react";
+
+const panelIcons = { overview: LayoutDashboard, stages: Layers, classes: School, students: GraduationCap, guardians: Users, teachers: UserCheck, supervisors: Eye, admins: ShieldCheck, staff: Briefcase, subjects: BookOpen, assignments: ClipboardList, timetable: CalendarDays, exams: FileText, marks: Award, attendance: CalendarCheck, transport: Bus, finance: Wallet, payments: CreditCard, sap: Plug, announcements: Megaphone, calendar: Calendar, behavior: HeartHandshake, documents: FolderOpen, "audit-log": ScrollText, visitors: Shield, nursing: Stethoscope, chat: MessageCircle };
 
 const panelNames = [
   ["overview", "Overview", "نظرة عامة"], ["stages", "Stages", "المراحل"], ["classes", "Classes", "الفصول"],
@@ -59,7 +61,7 @@ function displayPeriod(value, uiLanguage) {
 function Input({ label, name, value, onChange, type = "text", required = false, options, multiple = false, language, className = "" }) { const [showPassword, setShowPassword] = useState(false);
   const uiLanguage = language || (String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en");
   const common = { name, value, required, className, onChange: (event) => onChange(name, multiple ? Array.from(event.target.selectedOptions, (option) => option.value) : event.target.value), style: { width: "100%", padding: "9px", border: "1px solid #cbd5e1", borderRadius: "6px", ...(["subject-select", "period-select"].includes(className) ? { backgroundColor: "#dcfce7", borderColor: "#16a34a", color: "#14532d" } : {}) } };
-  return <label style={{ display: "grid", gap: "5px", fontSize: "0.9rem" }}>{label}
+  return <label className="field-label">{label}
     {options ? <select {...common} multiple={multiple}>{!multiple && <option value="">{uiLanguage === "ar" ? "اختر..." : "Choose..."}</option>}{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
       : type === "password" ? <div className="password-input"><input {...common} type={showPassword ? "text" : "password"} /><button type="button" className="password-toggle" aria-label={showPassword ? (uiLanguage === "ar" ? "إخفاء كلمة المرور" : "Hide password") : (uiLanguage === "ar" ? "إظهار كلمة المرور" : "Show password")} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div> : <input {...common} type={type} />}</label>;
 }
@@ -67,14 +69,15 @@ function Input({ label, name, value, onChange, type = "text", required = false, 
 function Records({ records, columns, highlightFailures = false, language }) {
   const uiLanguage = language || (String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en");
   if (!records?.length) return <p>{uiLanguage === "ar" ? "لا توجد سجلات بعد." : "No records yet."}</p>;
-  return <div style={{ overflowX: "auto" }}><table style={{ borderCollapse: "collapse", width: "100%" }}>
-    <thead><tr>{columns.map(([label]) => <th key={label} style={{ textAlign: "start", padding: "8px", borderBottom: "1px solid #cbd5e1" }}>{label}</th>)}</tr></thead>
-    <tbody>{records.map((record) => <tr key={record._id} style={highlightFailures && Number(record.percentage) < 50 ? { backgroundColor: "#fee2e2", color: "#991b1b" } : undefined}>{columns.map(([label, value]) => <td key={label} style={{ padding: "8px", borderBottom: "1px solid #e2e8f0" }}>{value(record) ?? "—"}</td>)}</tr>)}</tbody>
+  return <div className="records-wrap"><table className="records-table">
+    <thead><tr>{columns.map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
+    <tbody>{records.map((record) => <tr key={record._id} style={highlightFailures && Number(record.percentage) < 50 ? { backgroundColor: "#fee2e2", color: "#991b1b" } : undefined}>{columns.map(([label, value]) => <td key={label}>{value(record) ?? "—"}</td>)}</tr>)}</tbody>
   </table></div>;
 }
 
 export default function SchoolManagementTab({ user }) {
   const [panel, setPanel] = useState("overview");
+  const [navOpen, setNavOpen] = useState(false);
   const [data, setData] = useState({ stages: [], classes: [], students: [], guardians: [], teachers: [], supervisors: [], staff: [], admins: [], subjects: [], assignments: [], timetable: [], exams: [], marks: [], attendance: [], buses: [], busRoutes: [], drivers: [], busSupervisors: [], transportAssignments: [], busTrips: [], invoices: [], transactions: [], visitors: [], dashboard: {} });
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(true);
@@ -209,19 +212,24 @@ export default function SchoolManagementTab({ user }) {
     return true;
   });
 
-  return <section style={{ display: "grid", gap: "16px" }}>
+  const openPanel = (id) => { setPanel(id); setForm({}); setNotice(""); setError(""); setNavOpen(false); };
+  return <section className="mgmt-layout">
+    <button type="button" className="nav-toggle" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>{navOpen ? <X size={18} /> : <Menu size={18} />} {uiLanguage === "ar" ? "أقسام المدرسة" : "School sections"}</button>
+    <aside className={navOpen ? "mgmt-sidebar open" : "mgmt-sidebar"}>
+      <nav aria-label={uiLanguage === "ar" ? "أقسام المدرسة" : "School sections"}>{visiblePanels.map(([id, label, labelAr]) => { const Icon = panelIcons[id] || LayoutDashboard; return (
+        <button key={id} type="button" onClick={() => openPanel(id)} className={panel === id ? "side-nav-item active" : "side-nav-item"} aria-current={panel === id ? "page" : undefined}><Icon size={18} /><span>{uiLanguage === "ar" ? labelAr : label}</span></button>); })}</nav>
+    </aside>
+    <div className="mgmt-main">
     <SchoolBrandBanner />
-    <header><h2 style={{ marginBottom: 4 }}>{uiLanguage === "ar" ? "إدارة المدرسة" : "School Management"}</h2><p>{uiLanguage === "ar" ? "إنشاء المراحل والفصول، وتسجيل الطلاب وأولياء الأمور والموظفين، وتوزيع المواد على المعلمين." : "Create stages and classes, enroll students, register guardians and staff, and assign subjects."}</p></header>
-    <nav style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{visiblePanels.map(([id, label, labelAr]) =>
-      <button key={id} type="button" onClick={() => { setPanel(id); setForm({}); setNotice(""); setError(""); }} className={panel === id ? "btn" : "btn btn-secondary"} style={{ marginTop: 0 }}>{uiLanguage === "ar" ? labelAr : label}</button>)}</nav>
+    <header className="mgmt-header"><h2>{uiLanguage === "ar" ? "إدارة المدرسة" : "School Management"}</h2><p>{uiLanguage === "ar" ? "إنشاء المراحل والفصول، وتسجيل الطلاب وأولياء الأمور والموظفين، وتوزيع المواد على المعلمين." : "Create stages and classes, enroll students, register guardians and staff, and assign subjects."}</p></header>
     {error && <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>}
     {notice && <p role="status" style={{ color: "#15803d" }}>{notice}</p>}
     {loading ? <p>{uiLanguage === "ar" ? "جارٍ تحميل بيانات المدرسة..." : "Loading school data..."}</p> : <>
-      {panel === "overview" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 12 }}>
+      {panel === "overview" && <div className="stat-grid">
         {[[uiLanguage === "ar" ? "المراحل" : "Stages", data.dashboard.stages], [uiLanguage === "ar" ? "الفصول" : "Classes", data.dashboard.classes], [uiLanguage === "ar" ? "الطلاب" : "Students", data.dashboard.students], [uiLanguage === "ar" ? "أولياء الأمور" : "Guardians", data.dashboard.guardians], [uiLanguage === "ar" ? "المعلمون" : "Teachers", data.dashboard.teachers], [uiLanguage === "ar" ? "المشرفون" : "Supervisors", data.dashboard.supervisors], [uiLanguage === "ar" ? "المواد" : "Subjects", data.dashboard.subjects]].map(([label, count]) =>
-          <div key={label} className="form-card" style={{ marginBottom: 0, padding: 16 }}><small>{label}</small><div style={{ fontSize: 25, fontWeight: 700 }}>{count ?? 0}</div></div>)}
+          <div key={label} className="stat-card"><small>{label}</small><div className="stat-value">{count ?? 0}</div></div>)}
       </div>}
-      {panel === "overview" && <section className="home-modules"><header><h3>{uiLanguage === "ar" ? "أقسام المدرسة" : "School sections"}</h3><p>{uiLanguage === "ar" ? "افتح قسمًا من هنا، أو استخدم أزرار التنقل في الأعلى." : "Open a section from here or use the navigation buttons above."}</p></header><div className="home-module-grid">{visiblePanels.filter(([id]) => id !== "overview").map(([id, label, labelAr]) => <button key={id} type="button" className="home-module-card" onClick={() => { setPanel(id); setForm({}); setNotice(""); setError(""); }}><strong>{uiLanguage === "ar" ? labelAr : label}</strong><span>{uiLanguage === "ar" ? "افتح القسم" : "Open section"}</span></button>)}</div></section>}
+      {panel === "overview" && <section className="home-modules"><header><h3>{uiLanguage === "ar" ? "أقسام المدرسة" : "School sections"}</h3><p>{uiLanguage === "ar" ? "افتح قسمًا من هنا، أو استخدم القائمة الجانبية." : "Open a section from here or use the side menu."}</p></header><div className="home-module-grid">{visiblePanels.filter(([id]) => id !== "overview").map(([id, label, labelAr]) => { const Icon = panelIcons[id] || LayoutDashboard; return <button key={id} type="button" className="home-module-card" onClick={() => openPanel(id)}><span className="module-icon"><Icon size={22} /></span><strong>{uiLanguage === "ar" ? labelAr : label}</strong><span>{uiLanguage === "ar" ? "افتح القسم" : "Open section"}</span></button>; })}</div></section>}
       {panel === "overview" && <p>{uiLanguage === "ar" ? "أسطول الحافلات" : "Bus fleet"}: {data.dashboard.buses || 0} · {uiLanguage === "ar" ? "الزوار الموجودون داخل المدرسة حاليًا" : "Visitors currently inside"}: {data.dashboard.visitorsInside || 0} · {uiLanguage === "ar" ? "الفواتير غير المدفوعة" : "Unpaid invoices"}: {data.dashboard.unpaidInvoices || 0}</p>}
       {panel === "stages" && <><form onSubmit={(e) => submit(e, "stages")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10, alignItems: "end" }}>
         <Input language={uiLanguage} label={uiLanguage === "ar" ? "اسم المرحلة" : "Stage name"} name="name" value={form.name || ""} onChange={setValue} required />
@@ -336,6 +344,7 @@ export default function SchoolManagementTab({ user }) {
       {panel === "chat" && <ChatRoom currentUser={user} />}
       {panel === "payments" && <div style={{ padding: 20, color: "#6a7e8c" }}>{uiLanguage === "ar" ? "انتقل إلى قسم الدفع من القائمة الرئيسية." : "Go to the payment portal from the main menu."}</div>}
     </>}
+    </div>
   </section>;
 }
 
