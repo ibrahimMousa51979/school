@@ -127,7 +127,7 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
     const left = (video.videoWidth - side) / 2;
     const top = (video.videoHeight - side) / 2;
     context.drawImage(video, left, top, side, side, 0, 0, side, side);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
     if (!blob || blob.size > maxPhotoBytes) {
       setError(isArabic ? "الصورة كبيرة. اقترب من الكاميرا وحاول مرة أخرى." : "The captured photo is too large. Move closer and try again.");
       return;

@@ -33,7 +33,7 @@ export default function BehaviorTracker({ currentUser }) {
     return () => { active = false; };
   }, [role, lang]);
 
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل سجل السلوك..." : "Loading behavior records..."}</p>;
+  if (loading) return <p className="state-msg loading-msg">{lang === "ar" ? "جارٍ تحميل سجل السلوك..." : "Loading behavior records..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
@@ -59,7 +59,7 @@ export default function BehaviorTracker({ currentUser }) {
       <h3 style={{ margin: "0 0 10px 0", fontSize: "0.9rem", color: "#577080" }}>{lang === "ar" ? "أحدث السجلات" : "Recent Records"}</h3>
 
       {behaviors.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد سجلات سلوك مسجلة." : "No behavior records."}</p>
+        <p className="state-msg empty-msg">{lang === "ar" ? "لا توجد سجلات سلوك مسجلة." : "No behavior records."}</p>
       )}
 
       <div style={{ overflowX: "auto" }}>

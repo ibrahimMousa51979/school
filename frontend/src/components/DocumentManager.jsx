@@ -32,7 +32,7 @@ export default function DocumentManager({ currentUser }) {
     }
   };
 
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل المستندات..." : "Loading documents..."}</p>;
+  if (loading) return <p className="state-msg loading-msg">{lang === "ar" ? "جارٍ تحميل المستندات..." : "Loading documents..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
@@ -46,7 +46,7 @@ export default function DocumentManager({ currentUser }) {
       {error && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.9rem" }}>{error}</p>}
 
       {documents.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد مستندات متاحة." : "No documents available."}</p>
+        <p className="state-msg empty-msg">{lang === "ar" ? "لا توجد مستندات متاحة." : "No documents available."}</p>
       )}
 
       <div style={{ display: "grid", gap: 10 }}>

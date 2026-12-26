@@ -38,7 +38,7 @@ export default function AuditLog({ currentUser }) {
       </section>
     );
   }
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل سجل التدقيق..." : "Loading audit logs..."}</p>;
+  if (loading) return <p className="state-msg loading-msg">{lang === "ar" ? "جارٍ تحميل سجل التدقيق..." : "Loading audit logs..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
@@ -51,7 +51,7 @@ export default function AuditLog({ currentUser }) {
       {error && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.9rem" }}>{error}</p>}
 
       {logs.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد سجلات تدقيق." : "No audit records."}</p>
+        <p className="state-msg empty-msg">{lang === "ar" ? "لا توجد سجلات تدقيق." : "No audit records."}</p>
       )}
 
       <div style={{ overflowX: "auto" }}>

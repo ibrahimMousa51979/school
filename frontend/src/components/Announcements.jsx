@@ -41,7 +41,7 @@ export default function Announcements({ currentUser }) {
   const isRead = (a) => (a.readBy || []).includes(me);
   const isExpired = (a) => a.expiresAt && new Date(a.expiresAt) < new Date();
 
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل الإعلانات..." : "Loading announcements..."}</p>;
+  if (loading) return <p className="state-msg loading-msg">{lang === "ar" ? "جارٍ تحميل الإعلانات..." : "Loading announcements..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   const activeAnnouncements = announcements.filter((a) => !isExpired(a));
@@ -57,7 +57,7 @@ export default function Announcements({ currentUser }) {
       {error && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.9rem" }}>{error}</p>}
 
       {activeAnnouncements.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد إعلانات في الوقت الحالي." : "No announcements at the moment."}</p>
+        <p className="state-msg empty-msg">{lang === "ar" ? "لا توجد إعلانات في الوقت الحالي." : "No announcements at the moment."}</p>
       )}
 
       <div style={{ display: "grid", gap: 12 }}>

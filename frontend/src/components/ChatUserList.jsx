@@ -35,7 +35,7 @@ export default function ChatUserList({ onSelectUser }) {
     return () => { active = false; };
   }, [lang]);
 
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل جهات الاتصال..." : "Loading chat contacts..."}</p>;
+  if (loading) return <p className="state-msg loading-msg">{lang === "ar" ? "جارٍ تحميل جهات الاتصال..." : "Loading chat contacts..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   const labels = roleLabels[lang];

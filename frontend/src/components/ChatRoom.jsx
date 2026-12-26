@@ -120,7 +120,7 @@ export default function ChatRoom({ currentUser }) {
     }
   };
 
-  if (loading) return <p style={{ padding: 20, color: "#6a7e8c" }}>{lang === "ar" ? "جارٍ تحميل الدردشة..." : "Loading chat..."}</p>;
+  if (loading) return <p className="state-msg loading-msg" style={{ padding: 20, color: "#6a7e8c" }}>{lang === "ar" ? "جارٍ تحميل الدردشة..." : "Loading chat..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c", padding: 12 }}>{error}</p>;
 
   const labels = {

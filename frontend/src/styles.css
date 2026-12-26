@@ -125,3 +125,253 @@ table{font-size:.96rem}
   .records-table{min-width:480px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Image clarity fix: background + student photos ===== */
+/* One light overlay only (was two stacked dark layers hiding the background) */
+.hero{background:linear-gradient(180deg,rgba(9,34,53,.42),rgba(9,34,53,.18) 55%,rgba(9,34,53,.38)),url('/school-campus-placeholder.svg') center 62%/cover no-repeat}
+.hero .shade{display:none}
+.hero-content{text-shadow:0 2px 14px rgba(4,24,38,.55)}
+/* Student photos: no blend/filter/opacity washing them out; crisp framed cards */
+.hero-students{mix-blend-mode:normal;opacity:1;gap:18px;padding-bottom:0}
+.hero-students img{width:clamp(150px,17vw,215px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;mix-blend-mode:normal;filter:none;opacity:1;background:#fff;border:4px solid #fff;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 14px 40px rgba(4,24,38,.35);image-rendering:auto}
+.school-brand-banner{min-height:320px}
+.school-student-portraits{mix-blend-mode:normal;opacity:1}
+.school-student-portraits img{width:clamp(120px,13vw,155px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;mix-blend-mode:normal;filter:none;opacity:1;background:#fff;border:4px solid #fff;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 12px 36px rgba(4,24,38,.30);image-rendering:auto}
+.school-campus-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.school-brand-shade{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,34,53,.30),rgba(9,34,53,.12) 55%,rgba(9,34,53,.30))}
+.school-brand-copy{text-shadow:0 2px 12px rgba(4,24,38,.5)}
+@media(max-width:700px){
+  .hero-students{opacity:1;gap:12px}
+  .hero-students img{width:clamp(125px,38vw,165px);height:auto}
+  .school-student-portraits img{width:clamp(105px,34vw,140px);height:auto}
+  .school-brand-banner{min-height:280px}
+}
+
+/* ===== School background prominent on landing + brand banner ===== */
+.hero{min-height:720px;background:linear-gradient(180deg,rgba(9,34,53,.30),rgba(9,34,53,.08) 45%,rgba(9,34,53,.30)),url('/school/school-campus.jpg') center 58%/cover no-repeat,url('/school-campus-placeholder.svg') center 58%/cover no-repeat}
+.hero-content{text-shadow:0 2px 16px rgba(4,24,38,.65)}
+.school-brand-banner{background:linear-gradient(180deg,rgba(9,34,53,.34),rgba(9,34,53,.14) 55%,rgba(9,34,53,.34)),url('/school/school-campus.jpg') center 58%/cover no-repeat,url('/school-campus-placeholder.svg') center 58%/cover no-repeat}
+@media(max-width:700px){.hero{min-height:660px}}
+
+/* ===== Navbar (top bar) ===== */
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 20px}
+.navbar-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.navbar-logo{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:#ffffff22;border:1px solid #ffffff55;color:#fff}
+.navbar-school{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.navbar-school strong{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbar-school small{color:#cfe3d8;font-size:.8rem}
+.navbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-inline-start:auto}
+.navbar-user{display:flex;align-items:center;gap:9px;background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:4px 14px 4px 6px}
+[dir="rtl"] .navbar-user{padding:4px 6px 4px 14px}
+.navbar-user-text{display:flex;flex-direction:column;line-height:1.3}
+.navbar-user-text strong{font-size:.92rem}
+.navbar-user-text small{color:#cfe3d8;font-size:.76rem}
+.navbar-icon-btn{display:inline-flex;align-items:center;gap:7px;background:#ffffff14;border:1px solid #ffffff44;color:#fff;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:700;min-height:42px}
+.navbar-icon-btn:hover{background:#ffffff26}
+.navbar-icon-btn.active{background:#d4a94e;border-color:#d4a94e;color:#17364b}
+.navbar .logout{margin-inline-start:0;display:inline-flex;align-items:center;gap:7px;min-height:42px;border-radius:10px;padding:9px 13px;font-weight:700}
+.navbar .logout:hover{background:#b42318;border-color:#b42318}
+.navbar label{display:inline-flex;align-items:center;gap:7px;font-size:.88rem;font-weight:600}
+.navbar select{min-height:42px}
+@media(max-width:760px){
+  .navbar{padding:10px 12px;gap:10px}
+  .navbar-school strong{font-size:.92rem;white-space:normal}
+  .navbar-school small{font-size:.74rem}
+  .navbar-actions{gap:8px;width:100%;margin-inline-start:0}
+  .navbar-user{flex:1;min-width:0}
+  .navbar-btn-label{display:none}
+  .navbar-icon-btn,.navbar .logout{padding:9px 11px}
+  .navbar label{font-size:0;gap:0}
+  .navbar label select{font-size:.9rem}
+}
+
+/* ===== Per-section icon + colour ===== */
+.side-nav-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--section-soft);color:var(--section-color)}
+.side-nav-item:hover{background:var(--section-soft)}
+.side-nav-item.active{background:var(--section-color);color:#fff}
+.side-nav-item.active .side-nav-icon{background:rgba(255,255,255,.22);color:#fff}
+.home-module-card{border-top:4px solid var(--section-color)}
+.home-module-card:hover{border-color:var(--section-color)}
+.home-module-card .module-icon{width:52px;height:52px;border-radius:15px;background:var(--section-soft);color:var(--section-color)}
+.home-module-card strong{color:var(--ink)}
+.stat-card{border-inline-start:4px solid var(--section-color)}
+.stat-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--section-soft);color:var(--section-color);margin-bottom:8px}
+.stat-value{color:var(--section-color)}
+.section-header{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--section-color);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px}
+.section-header h2{margin:0;font-size:1.45rem;color:var(--section-color)}
+.section-header-icon{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:16px;background:var(--section-color);color:#fff}
+.section-title{display:flex;align-items:center;gap:10px;color:var(--section-color)}
+.section-title-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;background:var(--section-soft);color:var(--section-color)}
+/* The open section tints its own buttons, forms and tables */
+.mgmt-main .btn:not(.btn-secondary){background:var(--section-color);border-color:var(--section-color)}
+.mgmt-main form{border-top:4px solid var(--section-color)}
+.mgmt-main .records-table th{background:var(--section-soft)}
+.mgmt-main input:focus,.mgmt-main select:focus,.mgmt-main textarea:focus{border-color:var(--section-color)!important}
+@media(max-width:480px){.section-header{padding:14px}.section-header h2{font-size:1.2rem}.section-header-icon{width:46px;height:46px}}
+
+/* ===== Final polish: consistent professional look ===== */
+:root{--shadow-sm:0 2px 10px rgba(20,56,80,.06);--shadow-md:0 10px 30px rgba(20,56,80,.10);--shadow-lg:0 24px 60px rgba(6,24,39,.22)}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#bfe3cf;color:#0f5138}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:0}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#b9cdd9;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#93b2c4}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Buttons: unified hover/active/disabled everywhere */
+button{transition:background .15s,border-color .15s,color .15s,transform .1s,box-shadow .15s}
+.btn,.primary{box-shadow:var(--shadow-sm)}
+.btn:hover:not(:disabled),.primary:hover:not(:disabled){box-shadow:var(--shadow-md)}
+.btn:active:not(:disabled),.primary:active:not(:disabled),.side-nav-item:active,.home-module-card:active{transform:translateY(1px)}
+button:disabled{cursor:not-allowed;opacity:.55}
+.btn:focus-visible,.primary:focus-visible,.side-nav-item:focus-visible,.home-module-card:focus-visible{outline:3px solid #9fd3b4;outline-offset:2px}
+
+/* Cards & panels: one radius, one shadow family */
+.form-card,.home-modules,.records-wrap,.mgmt-sidebar,.section-header,.space-y-6>section,.stat-card{box-shadow:var(--shadow-sm)}
+.mgmt-main form,.portalcontent form{box-shadow:var(--shadow-sm)}
+.stat-card{transition:transform .15s,box-shadow .15s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.home-module-card{box-shadow:var(--shadow-sm)}
+.home-module-card:hover{box-shadow:var(--shadow-md)}
+.side-nav-item{transition:background .15s,color .15s}
+.side-nav-item.active{box-shadow:var(--shadow-sm);font-weight:800}
+
+/* Forms: consistent labels, hints, required feel */
+.field-label{margin-bottom:4px}
+input::placeholder,textarea::placeholder{color:#93a7b5}
+input:disabled,select:disabled,textarea:disabled{background:#eef3f6;color:#7d93a3;cursor:not-allowed}
+select{cursor:pointer}
+textarea{resize:vertical;min-height:84px;line-height:1.7}
+input[type="checkbox"],input[type="radio"]{width:19px;height:19px;min-height:0;accent-color:var(--brand);cursor:pointer;vertical-align:middle}
+input[type="file"]{padding:9px 12px;background:#f4f9f6;cursor:pointer}
+
+/* Tables: calmer header, numeric alignment, row actions */
+.records-table th{font-size:.9rem;letter-spacing:.01em}
+.records-table td{font-size:.95rem}
+.records-table tbody tr{transition:background .12s}
+.records-table button{padding:6px 12px;border-radius:8px}
+
+/* Loading + empty states */
+.state-msg{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed #c3d6e2;border-radius:var(--radius);padding:26px 20px;margin:8px 0;font-weight:600}
+.loading-msg::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;border:3px solid #cdeeda;border-top-color:var(--brand);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-msg{border-style:dashed}
+
+/* Success / error notices */
+.error{border:1px solid #f3c2bd;font-weight:600}
+[role="status"]{font-weight:600}
+
+/* Landing hero + about + footer */
+.hero-content{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.crest{backdrop-filter:blur(4px);box-shadow:var(--shadow-md)}
+.hero .primary{padding:14px 34px;font-size:1.05rem;border-radius:999px}
+.about>div{border:1px solid var(--line);box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s}
+.about>div:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.about svg{color:var(--brand)}
+.contact a{font-weight:700}
+footer{border-top:1px solid var(--line);background:#fff;font-size:.92rem}
+
+/* Login modal */
+.modal{backdrop-filter:blur(5px);animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.login-card{animation:rise .3s ease both;border-top:5px solid var(--brand)}
+.login-card input:focus,.login-card select:focus{outline:3px solid #cdeeda;border-color:var(--brand)}
+.close:hover{color:#b42318}
+
+/* Brand banner + navbar finishing touches */
+.school-brand-banner{box-shadow:var(--shadow-md)}
+.navbar{box-shadow:0 6px 22px rgba(6,24,39,.25)}
+.navbar-logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* Chat bubbles breathing room */
+.portalcontent img{max-width:100%}
+
+/* Mobile refinements */
+@media(max-width:760px){
+  .hero h1{font-size:1.9rem}
+  .intro{font-size:1rem;line-height:1.9}
+  .about{padding:0 14px;gap:14px}
+  .about>div{padding:20px}
+  .login-card{padding:26px 20px;border-radius:16px}
+  .state-msg{padding:20px 14px}
+  .section-header{gap:11px}
+  .records-table th,.records-table td{padding:10px 12px}
+  .home-module-card{min-height:118px}
+}
+@media(max-width:400px){
+  .home-module-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .home-module-card{padding:14px}
+  .home-module-card .module-icon{width:44px;height:44px}
+  .stat-value{font-size:1.4rem}
+}
+@media(prefers-reduced-motion:reduce){.hero-content,.login-card,.modal{animation:none}.loading-msg::before{animation-duration:2s}}
+@media print{.portalbar,.mgmt-sidebar,.nav-toggle,.logout{display:none!important}.portalcontent{max-width:none;margin:0}}
+
+/* ===== Hero balance: school background prominent, students flanking ===== */
+/* School building sits centre-frame and stays visible: overlay is only
+   darker at the very top (behind the title) and fades out over the school. */
+.hero{min-height:640px;background:linear-gradient(180deg,rgba(9,34,53,.58) 0%,rgba(9,34,53,.28) 32%,rgba(9,34,53,.04) 58%,rgba(9,34,53,.16) 100%),url('/school/school-campus.jpg') center 56%/cover no-repeat,url('/school-campus-placeholder.svg') center 56%/cover no-repeat}
+.hero-content{padding:44px 24px 120px;text-shadow:0 2px 16px rgba(4,24,38,.75),0 1px 4px rgba(4,24,38,.6)}
+.hero .eyebrow{display:inline-block;background:rgba(9,34,53,.45);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 16px}
+/* Students: smaller, one at each bottom corner framing the school,
+   instead of a large centred row covering the building. */
+.hero-students{inset-inline:clamp(14px,5vw,84px);bottom:0;justify-content:space-between;align-items:flex-end;gap:0}
+.hero-students img{width:clamp(104px,11.5vw,158px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;border:4px solid #fff;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 12px 34px rgba(4,24,38,.38)}
+@media(max-width:1100px){
+  .hero-students{inset-inline:12px}
+  .hero-students img{width:clamp(92px,13vw,124px)}
+  .hero-content{padding-bottom:104px}
+}
+@media(max-width:700px){
+  .hero{min-height:600px;background-position:center 60%,center 60%,center 60%}
+  .hero-content{padding:34px 18px 148px}
+  /* On phones the pair becomes one small neat row under the text,
+     leaving the school visible above and around them. */
+  .hero-students{inset-inline:0;justify-content:center;gap:12px}
+  .hero-students img{width:clamp(84px,26vw,108px);border-width:3px;border-radius:14px 14px 0 0}
+}
+/* Same balance inside the portal brand banner: portraits smaller and
+   tucked to the inline-end side so the school shows behind the title. */
+.school-brand-banner{min-height:300px;background:linear-gradient(180deg,rgba(9,34,53,.52) 0%,rgba(9,34,53,.22) 45%,rgba(9,34,53,.10) 100%),url('/school/school-campus.jpg') center 56%/cover no-repeat,url('/school-campus-placeholder.svg') center 56%/cover no-repeat}
+.school-student-portraits{left:auto;right:auto;inset-inline-end:clamp(10px,3vw,36px);justify-content:flex-end;gap:10px;padding-bottom:0}
+.school-student-portraits img{width:clamp(84px,9vw,118px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;border:3px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 10px 28px rgba(4,24,38,.35)}
+@media(max-width:700px){
+  .school-brand-banner{min-height:260px}
+  .school-student-portraits img{width:clamp(72px,22vw,92px)}
+}
+
+/* ===== Students flanking the school: one right, one left =====
+   Physical left/right (direction:ltr + row-reverse) so the boy stays on
+   the right and the girl on the left in both Arabic (RTL) and English.
+   Each photo sits in an arched frame with a soft gradient mat behind it,
+   so the white photo background blends with the school scene. */
+.hero-students{left:0;right:0;inset-inline:auto;bottom:0;direction:ltr;flex-direction:row-reverse;justify-content:space-between;align-items:flex-end;gap:0;padding-left:clamp(16px,5vw,84px);padding-right:clamp(16px,5vw,84px)}
+.hero-students img{width:clamp(118px,12.5vw,172px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;padding:9px;margin-bottom:22px;border:2px solid rgba(255,255,255,.92);border-radius:999px 999px 22px 22px;box-shadow:0 18px 42px rgba(4,24,38,.42),inset 0 0 0 1px rgba(212,169,78,.55)}
+.hero-students img:first-child{background:linear-gradient(165deg,#eef6ff 0%,#cfe6f7 52%,#f7e7bd 100%)}
+.hero-students img:last-child{background:linear-gradient(165deg,#fff3f5 0%,#fbe0e8 52%,#dff0e2 100%)}
+@media(max-width:1100px){
+  .hero-students{padding-left:14px;padding-right:14px}
+  .hero-students img{width:clamp(104px,14vw,134px)}
+}
+@media(max-width:700px){
+  .hero-content{padding-bottom:176px}
+  .hero-students{padding-left:10px;padding-right:10px}
+  .hero-students img{width:clamp(88px,27vw,108px);padding:6px;margin-bottom:14px;border-radius:999px 999px 16px 16px}
+}
+/* Same arrangement inside the portal brand banner, title centred
+   between the two framed portraits. */
+.school-brand-copy{text-align:center;padding-left:clamp(96px,13vw,150px);padding-right:clamp(96px,13vw,150px)}
+.school-student-portraits{left:0;right:0;inset-inline:auto;bottom:0;direction:ltr;flex-direction:row-reverse;justify-content:space-between;align-items:flex-end;gap:0;padding-left:clamp(12px,3vw,36px);padding-right:clamp(12px,3vw,36px);padding-bottom:0}
+.school-student-portraits img{width:clamp(88px,9.5vw,124px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center top;padding:7px;margin-bottom:16px;border:2px solid rgba(255,255,255,.92);border-radius:999px 999px 18px 18px;box-shadow:0 14px 34px rgba(4,24,38,.40),inset 0 0 0 1px rgba(212,169,78,.55)}
+.school-student-portraits img:first-child{background:linear-gradient(165deg,#eef6ff 0%,#cfe6f7 52%,#f7e7bd 100%)}
+.school-student-portraits img:last-child{background:linear-gradient(165deg,#fff3f5 0%,#fbe0e8 52%,#dff0e2 100%)}
+@media(max-width:700px){
+  .school-brand-copy{padding-left:82px;padding-right:82px}
+  .school-student-portraits{padding-left:10px;padding-right:10px}
+  .school-student-portraits img{width:clamp(64px,20vw,84px);padding:5px;margin-bottom:12px}
+}
