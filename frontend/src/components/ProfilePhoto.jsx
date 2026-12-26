@@ -38,7 +38,7 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
   useEffect(() => {
     if (cameraOpen && videoRef.current && streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
-      void videoRef.current.play().catch(() => setError(isArabic ? "تعذر تشغيل معاينة الكاميرا." : "Could not start the camera preview."));
+      void videoRef.current.play().catch(() => setError(isArabic ? "تعذّر تشغيل معاينة الكاميرا." : "Could not start the camera preview."));
     }
   }, [cameraOpen, isArabic]);
 
@@ -68,7 +68,7 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
       const { data } = await api.get(imagePath, { responseType: "blob" });
       showPhoto(data);
     } catch (e) {
-      setError(e.response?.data?.message || e.message || (isArabic ? "تعذر حفظ الصورة." : "Could not save photo."));
+      setError(e.response?.data?.message || e.message || (isArabic ? "تعذّر حفظ الصورة." : "Could not save photo."));
     } finally {
       setBusy(false);
     }
@@ -87,12 +87,12 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
       const photoData = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(isArabic ? "تعذرت قراءة الصورة." : "Could not read this image."));
+        reader.onerror = () => reject(new Error(isArabic ? "تعذّرت قراءة الصورة." : "Could not read this image."));
         reader.readAsDataURL(file);
       });
       await savePhoto(photoData);
     } catch (e) {
-      setError(e.message || (isArabic ? "تعذر قراءة الصورة." : "Could not load photo."));
+      setError(e.message || (isArabic ? "تعذّر قراءة الصورة." : "Could not load photo."));
     }
   }
 
@@ -109,7 +109,7 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
       setCameraOpen(true);
     } catch {
       stopCamera();
-      setError(isArabic ? "تعذر الوصول إلى الكاميرا. تحقق من إذن الكاميرا ثم حاول مرة أخرى." : "Camera access failed. Check camera permission and try again.");
+      setError(isArabic ? "تعذّر الوصول إلى الكاميرا. تحقق من إذن الكاميرا ثم حاول مرة أخرى." : "Camera access failed. Check camera permission and try again.");
     }
   }
 
@@ -136,13 +136,13 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
       const photoData = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(isArabic ? "تعذرت قراءة الصورة." : "Could not read captured photo."));
+        reader.onerror = () => reject(new Error(isArabic ? "تعذّرت قراءة الصورة." : "Could not read captured photo."));
         reader.readAsDataURL(blob);
       });
       stopCamera();
       await savePhoto(photoData);
     } catch (e) {
-      setError(e.message || (isArabic ? "تعذر التقاط الصورة." : "Could not capture photo."));
+      setError(e.message || (isArabic ? "تعذّر التقاط الصورة." : "Could not capture photo."));
     }
   }
 
@@ -162,9 +162,9 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
     </span>}
     {error && <small role="alert" style={{ color: "#b91c1c", maxWidth: 240 }}>{error}</small>}
     {cameraOpen && <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) stopCamera(); }} style={overlayStyle}>
-      <section role="dialog" aria-modal="true" aria-label={isArabic ? "التقاط صورة للبروفايل" : "Capture profile photo"} style={dialogStyle}>
+      <section role="dialog" aria-modal="true" aria-label={isArabic ? "التقاط صورة شخصية" : "Capture profile photo"} style={dialogStyle}>
         <button type="button" onClick={stopCamera} aria-label={isArabic ? "إغلاق الكاميرا" : "Close camera"} style={closeStyle}><X size={20} /></button>
-        <h3 style={{ margin: "0 32px 12px 0" }}>{isArabic ? "التقاط صورة للبروفايل" : "Take a profile photo"}</h3>
+        <h3 style={{ margin: "0 32px 12px 0" }}>{isArabic ? "التقاط صورة شخصية" : "Take a profile photo"}</h3>
         <video ref={videoRef} autoPlay playsInline muted style={{ width: "100%", maxHeight: "60vh", objectFit: "cover", background: "#10212b", borderRadius: 12 }} />
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 14 }}>
           <button type="button" onClick={stopCamera} style={secondaryStyle}>{isArabic ? "إلغاء" : "Cancel"}</button>

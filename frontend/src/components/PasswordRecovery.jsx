@@ -19,13 +19,13 @@ export default function PasswordRecovery({ language = "ar", email: initialEmail 
     try {
       const { data } = await api.post("/auth/forgot-password", { email, channel });
       if (!data.deliveryAvailable) {
-        setError(isArabic ? "خدمة إرسال البريد أو الرسائل لم تُجهّز بعد. تواصل مع إدارة المدرسة." : "Password recovery delivery is not configured yet. Contact the school administrator.");
+        setError(isArabic ? "خدمة إرسال البريد أو الرسائل النصية لم تُفعَّل بعد. تواصل مع إدارة المدرسة." : "Password recovery delivery is not configured yet. Contact the school administrator.");
         return;
       }
       setStep("reset");
-      setNotice(isArabic ? "إذا كان البريد مرتبطًا بحساب، فسيصلك رمز التحقق عبر الوسيلة المختارة. تحقق من الرسائل غير المرغوب فيها أيضًا." : "If this email belongs to an account, a verification code will be sent using the selected method. Check spam as well.");
+      setNotice(isArabic ? "إذا كان البريد مرتبطًا بحساب، فسيصلك رمز التحقق عبر الوسيلة المختارة. تفقّد مجلد الرسائل غير المرغوب فيها أيضًا." : "If this email belongs to an account, a verification code will be sent using the selected method. Check spam as well.");
     } catch (e) {
-      setError(e.response?.data?.message || (isArabic ? "تعذر طلب رمز الاستعادة." : "Could not request a reset code."));
+      setError(e.response?.data?.message || (isArabic ? "تعذّر طلب رمز الاستعادة." : "Could not request a reset code."));
     } finally { setBusy(false); }
   }
 
@@ -43,7 +43,7 @@ export default function PasswordRecovery({ language = "ar", email: initialEmail 
       await api.post("/auth/reset-password", { email, code, newPassword: password });
       onComplete(email);
     } catch (e) {
-      setError(e.response?.data?.message || (isArabic ? "تعذر تغيير كلمة المرور." : "Could not reset the password."));
+      setError(e.response?.data?.message || (isArabic ? "تعذّر تغيير كلمة المرور." : "Could not reset the password."));
     } finally { setBusy(false); }
   }
 
@@ -65,6 +65,6 @@ export default function PasswordRecovery({ language = "ar", email: initialEmail 
       <button type="button" onClick={() => { setStep("request"); setError(""); setNotice(""); }} disabled={busy}>{isArabic ? "إرسال رمز جديد" : "Send a new code"}</button>
     </form>}
     {step === "request" && notice && <p role="status">{notice}</p>}
-    <button type="button" onClick={onBack} disabled={busy} style={{ marginTop: 12 }}>{isArabic ? "العودة لتسجيل الدخول" : "Back to sign in"}</button>
+    <button type="button" onClick={onBack} disabled={busy} style={{ marginTop: 12 }}>{isArabic ? "العودة إلى تسجيل الدخول" : "Back to sign in"}</button>
   </section>;
 }

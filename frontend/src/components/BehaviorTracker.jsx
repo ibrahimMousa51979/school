@@ -3,7 +3,7 @@ import { ThumbsUp, ThumbsDown, AlertCircle, CheckCircle } from "lucide-react";
 import api from "../api/axiosClient.js";
 
 const categoryLabels = {
-  ar: { academic: "أكاديمي", attendance: "الحضور", behavior: "سلوك", uniform: "الزي المدرسي", bullying: "تنمر", honesty: "أمانة", helpfulness: "مساعدة", leadership: "قيادة", participation: "مشاركة", other: "آخر" },
+  ar: { academic: "أكاديمي", attendance: "الحضور", behavior: "سلوك", uniform: "الزي المدرسي", bullying: "التنمّر", honesty: "أمانة", helpfulness: "مساعدة", leadership: "قيادة", participation: "مشاركة", other: "آخر" },
   en: { academic: "Academic", attendance: "Attendance", behavior: "Behavior", uniform: "Uniform", bullying: "Bullying", honesty: "Honesty", helpfulness: "Helpfulness", leadership: "Leadership", participation: "Participation", other: "Other" },
 };
 
@@ -29,7 +29,7 @@ export default function BehaviorTracker({ currentUser }) {
           setLoading(false);
         }
       })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل بيانات السلوك." : "Unable to load behavior data.")); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل بيانات السلوك." : "Unable to load behavior data.")); setLoading(false); } });
     return () => { active = false; };
   }, [role, lang]);
 
@@ -56,7 +56,7 @@ export default function BehaviorTracker({ currentUser }) {
         </div>
       </section>
 
-      <h3 style={{ margin: "0 0 10px 0", fontSize: "0.9rem", color: "#577080" }}>{lang === "ar" ? "آخر السجلات" : "Recent Records"}</h3>
+      <h3 style={{ margin: "0 0 10px 0", fontSize: "0.9rem", color: "#577080" }}>{lang === "ar" ? "أحدث السجلات" : "Recent Records"}</h3>
 
       {behaviors.length === 0 && (
         <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد سجلات سلوك مسجلة." : "No behavior records."}</p>
@@ -72,7 +72,7 @@ export default function BehaviorTracker({ currentUser }) {
               <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "العنوان" : "Title"}</th>
               <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "النقاط" : "Points"}</th>
               <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "التاريخ" : "Date"}</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "سجّله" : "Recorded By"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "سجّلها" : "Recorded By"}</th>
             </tr>
           </thead>
           <tbody>

@@ -19,3 +19,13 @@
 .school-student-portraits img{width:clamp(120px,16vw,200px);height:clamp(190px,30vw,290px);object-fit:contain;object-position:bottom;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 12px 40px #06182735;filter:contrast(1.03) saturate(.97);mix-blend-mode:multiply}
 @media(max-width:700px){.school-student-portraits img{width:clamp(90px,30vw,150px);height:clamp(150px,40vw,220px)}}
 
+
+/* Section cards: stack title above action so words never glue together */
+.home-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.home-module-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;padding:16px;border:1px solid #d7e2ea;border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:#17364b}
+.home-module-card:hover{border-color:#176b49}
+.home-module-card strong{font-size:1rem}
+.home-module-card span{font-size:.85rem;color:#577080}
+.home-modules header p{color:#577080}
+/* Keep label text and its control apart (e.g. language selector) */
+.portalbar label,.hero-content label{display:inline-flex;align-items:center;gap:8px}

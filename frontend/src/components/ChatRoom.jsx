@@ -49,7 +49,7 @@ export default function ChatRoom({ currentUser }) {
       }
     });
     socket.on("message_error", (data) => {
-      if (active) setError(data.error || (lang === "ar" ? "تعذر إرسال الرسالة." : "Unable to send message."));
+      if (active) setError(data.error || (lang === "ar" ? "تعذّر إرسال الرسالة." : "Unable to send message."));
     });
 
     return () => {
@@ -75,7 +75,7 @@ export default function ChatRoom({ currentUser }) {
         return exists ? prev.map((r) => (String(r._id) === String(room._id) ? room : r)) : [room, ...prev];
       });
     } catch (err) {
-      setError(err.response?.data?.message || (lang === "ar" ? "تعذر بدء المحادثة." : "Unable to start chat."))
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذّر بدء المحادثة." : "Unable to start chat."))
     }
   };
 
@@ -85,7 +85,7 @@ export default function ChatRoom({ currentUser }) {
       setMessages(res.data.messages || []);
       setTimeout(scrollToBottom, 100);
     } catch (err) {
-      setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الرسائل." : "Unable to load messages."))
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل الرسائل." : "Unable to load messages."))
     }
   }, [lang]);
 
@@ -124,7 +124,7 @@ export default function ChatRoom({ currentUser }) {
   if (error) return <p role="alert" style={{ color: "#b91c1c", padding: 12 }}>{error}</p>;
 
   const labels = {
-    ar: { admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "أمن", receptionist: "موظف استقبال", transport_manager: "مدير المواصلات", driver: "سائق", accountant: "محاسب", cleaner: "عامل نظافة", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير محاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
+    ar: { admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "مسؤول الأمن", receptionist: "موظف استقبال", transport_manager: "مدير النقل", driver: "سائق", accountant: "محاسب", cleaner: "عامل نظافة", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير المحاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
     en: { admin: "System Admin", school_admin: "School Admin", vice_principal: "Vice Principal", teacher: "Teacher", supervisor: "Supervisor", parent: "Parent", student: "Student", guardian: "Guardian", nurse: "Nurse", security: "Security", receptionist: "Receptionist", transport_manager: "Transport Manager", driver: "Driver", accountant: "Accountant", cleaner: "Cleaner", floor_supervisor: "Floor Supervisor", bus_supervisor: "Bus Supervisor", accounting_manager: "Accounting Manager", direct: "Direct", group: "Group", class: "Class", school: "School" },
   }[lang];
 
@@ -143,7 +143,7 @@ export default function ChatRoom({ currentUser }) {
           <ChatUserList onSelectUser={openOrCreateRoom} />
           {rooms.length > 0 && (
             <section style={{ marginTop: 12, borderTop: "1px solid #e2e8f0", paddingTop: 10 }}>
-              <div style={{ fontSize: "0.8rem", color: "#6a7e8c", marginBottom: 6 }}>{lang === "ar" ? "الغرف المفتوحة" : "Open rooms"}</div>
+              <div style={{ fontSize: "0.8rem", color: "#6a7e8c", marginBottom: 6 }}>{lang === "ar" ? "المحادثات المفتوحة" : "Open rooms"}</div>
               {rooms.map((room) => (
                 <button
                   key={room._id}
@@ -164,7 +164,7 @@ export default function ChatRoom({ currentUser }) {
                       {room.name || (room.type === "direct" ? (lang === "ar" ? "محادثة مباشرة" : "Direct chat") : labels[room.type] || room.type)}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "#6a7e8c" }}>
-                      {room.members?.length || 0} {lang === "ar" ? "عضو" : "members"} ·
+                      {lang === "ar" ? "عدد الأعضاء: " : "Members: "}{room.members?.length || 0} ·
                       {labels[room.type] || room.type}
                     </div>
                   </div>
@@ -193,7 +193,7 @@ export default function ChatRoom({ currentUser }) {
                 {!selectedRoom ? (selectedUser?.name || "") : (selectedRoom.name || labels[selectedRoom.type] || selectedRoom.type)}
               </div>
               <div style={{ fontSize: "0.78rem", color: "#6a7e8c" }}>
-                {!selectedRoom ? (labels[selectedUser?.role] || selectedUser?.role) : (labels[selectedRoom.type] || selectedRoom.type) + " · " + (selectedRoom.members?.length || 0) + " " + (lang === "ar" ? "عضو" : "members")}
+                {!selectedRoom ? (labels[selectedUser?.role] || selectedUser?.role) : (labels[selectedRoom.type] || selectedRoom.type) + " · " + (lang === "ar" ? "عدد الأعضاء: " : "Members: ") + (selectedRoom.members?.length || 0)}
               </div>
             </div>
           </div>

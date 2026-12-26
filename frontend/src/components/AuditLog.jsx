@@ -26,7 +26,7 @@ export default function AuditLog({ currentUser }) {
     let active = true;
     api.get("/school/audit-logs?limit=200")
       .then((r) => { if (active) setLogs(r.data.auditLogs || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل سجل التعديلات." : "Unable to load audit logs.")); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل سجل التدقيق." : "Unable to load audit logs.")); setLoading(false); } });
     return () => { active = false; };
   }, [allowed, lang]);
 
@@ -34,24 +34,24 @@ export default function AuditLog({ currentUser }) {
     return (
       <section style={{ padding: 40, textAlign: "center", color: "#6a7e8c" }}>
         <ShieldCheck size={48} style={{ opacity: 0.4, marginBottom: 16 }} />
-        <p>{lang === "ar" ? "غير مصرح لك بعرض سجل التعديلات." : "You are not authorized to view audit logs."}</p>
+        <p>{lang === "ar" ? "غير مصرّح لك بعرض سجل التدقيق." : "You are not authorized to view audit logs."}</p>
       </section>
     );
   }
-  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل سجل التعديلات..." : "Loading audit logs..."}</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل سجل التدقيق..." : "Loading audit logs..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
     <section style={{ display: "grid", gap: "16px", padding: 20 }}>
       <header style={{ display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid #e2e8f0", paddingBottom: 10 }}>
         <Activity size={20} color="#176b49" />
-        <h2 style={{ margin: 0 }}>{lang === "ar" ? "سجل التعديلات والمراجعة" : "Audit Log"}</h2>
+        <h2 style={{ margin: 0 }}>{lang === "ar" ? "سجل التدقيق والمراجعة" : "Audit Log"}</h2>
       </header>
 
       {error && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.9rem" }}>{error}</p>}
 
       {logs.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد سجلات تعديل." : "No audit records."}</p>
+        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد سجلات تدقيق." : "No audit records."}</p>
       )}
 
       <div style={{ overflowX: "auto" }}>

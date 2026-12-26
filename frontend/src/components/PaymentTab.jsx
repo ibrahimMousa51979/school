@@ -21,7 +21,7 @@ export default function PaymentTab() {
     approved: lang === "ar" ? "معتمدة" : "Approved",
     paid: lang === "ar" ? "مدفوعة" : "Paid",
     rejected: lang === "ar" ? "مرفوضة" : "Rejected",
-    failed: lang === "ar" ? "فاشلة" : "Failed",
+    failed: lang === "ar" ? "فشلت" : "Failed",
     cancelled: lang === "ar" ? "ملغاة" : "Cancelled",
   }[value] || value);
   const [payments, setPayments] = useState([]);
@@ -45,7 +45,7 @@ export default function PaymentTab() {
         setInvoices(open);
         if (open.length && !invoiceId) setInvoiceId(open[0]._id);
       })
-      .catch((err) => setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الدفعات." : "Unable to load payments.")));
+      .catch((err) => setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل الدفعات." : "Unable to load payments.")));
   };
 
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,11 +61,11 @@ export default function PaymentTab() {
         amount: Number(amount),
         paymentMethod: "bank_transfer",
       });
-      setNotice(lang === "ar" ? "تم تسجيل الدفعة كقيد الانتظار. ستؤكدها الحسابات بعد مراجعة التحويل." : "Your payment has been recorded as pending. Finance will confirm it after reviewing the transfer.");
+      setNotice(lang === "ar" ? "سُجّلت الدفعة وهي قيد الانتظار، وستؤكدها إدارة الحسابات بعد مراجعة التحويل." : "Your payment has been recorded as pending. Finance will confirm it after reviewing the transfer.");
       setAmount("");
       load();
     } catch (err) {
-      setError(err.response?.data?.message || (lang === "ar" ? "تعذر تسجيل الدفعة." : "Unable to record the payment."));
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تسجيل الدفعة." : "Unable to record the payment."));
     } finally {
       setBusy(false);
     }

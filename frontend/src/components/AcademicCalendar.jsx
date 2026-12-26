@@ -13,7 +13,7 @@ const typeIcons = {
 };
 
 const typeLabels = {
-  ar: { holiday: "إجازة", exam: "امتحان", event: "حدث", break: "إجازة منتصف الفصل", parent_teacher: "اجتماع أولياء ومعلمين", sports: "رياضة", other: "آخر" },
+  ar: { holiday: "إجازة", exam: "امتحان", event: "حدث", break: "إجازة منتصف الفصل", parent_teacher: "اجتماع أولياء الأمور والمعلمين", sports: "رياضة", other: "آخر" },
   en: { holiday: "Holiday", exam: "Exam", event: "Event", break: "Break", parent_teacher: "Parent-Teacher", sports: "Sports", other: "Other" },
 };
 
@@ -27,7 +27,7 @@ export default function AcademicCalendar({ currentUser }) {
     let active = true;
     api.get("/school/calendar?limit=200")
       .then((r) => { if (active) setEvents(r.data.events || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل التقويم." : "Unable to load calendar.")); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل التقويم." : "Unable to load calendar.")); setLoading(false); } });
     return () => { active = false; };
   }, [lang]);
 

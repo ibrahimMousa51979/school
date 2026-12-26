@@ -18,7 +18,7 @@ export default function DocumentManager({ currentUser }) {
     let active = true;
     api.get("/school/documents?limit=100")
       .then((r) => { if (active) setDocuments(r.data.documents || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل المستندات." : "Unable to load documents.")); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل المستندات." : "Unable to load documents.")); setLoading(false); } });
     return () => { active = false; };
   }, [lang]);
 
@@ -28,7 +28,7 @@ export default function DocumentManager({ currentUser }) {
       if (doc.fileUrl) window.open(doc.fileUrl, "_blank", "noopener,noreferrer");
       setNotice(lang === "ar" ? "تم تسجيل الوصول إلى المستند." : "Document access logged.");
     } catch (e) {
-      setError(lang === "ar" ? "تعذر تسجيل الوصول إلى المستند." : "Unable to log access.");
+      setError(lang === "ar" ? "تعذّر تسجيل الوصول إلى المستند." : "Unable to log access.");
     }
   };
 

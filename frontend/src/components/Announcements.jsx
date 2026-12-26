@@ -24,7 +24,7 @@ export default function Announcements({ currentUser }) {
     let active = true;
     api.get(`/school/announcements?limit=100`)
       .then((r) => { if (active) setAnnouncements(r.data.announcements || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الإعلانات." : "Unable to load announcements.")); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل الإعلانات." : "Unable to load announcements.")); setLoading(false); } });
     return () => { active = false; };
   }, [currentUser?.role, lang]);
 
@@ -32,9 +32,9 @@ export default function Announcements({ currentUser }) {
     try {
       await api.post(`/school/announcements/${id}/read`);
       setAnnouncements((prev) => prev.map((a) => (a._id === id ? { ...a, readBy: [...(a.readBy || []), me] } : a)));
-      setNotice(lang === "ar" ? "تم التحديد كمقروء." : "Marked as read.");
+      setNotice(lang === "ar" ? "تم تعليم الإعلان كمقروء." : "Marked as read.");
     } catch (e) {
-      setError(lang === "ar" ? "تعذر التحديد كمقروء." : "Unable to mark as read.");
+      setError(lang === "ar" ? "تعذّر تعليم الإعلان كمقروء." : "Unable to mark as read.");
     }
   };
 
@@ -57,7 +57,7 @@ export default function Announcements({ currentUser }) {
       {error && <p role="alert" style={{ color: "#b91c1c", fontSize: "0.9rem" }}>{error}</p>}
 
       {activeAnnouncements.length === 0 && (
-        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد إعلانات حالياً." : "No announcements at the moment."}</p>
+        <p style={{ color: "#6a7e8c", textAlign: "center" }}>{lang === "ar" ? "لا توجد إعلانات في الوقت الحالي." : "No announcements at the moment."}</p>
       )}
 
       <div style={{ display: "grid", gap: 12 }}>
@@ -77,7 +77,7 @@ export default function Announcements({ currentUser }) {
                 position: "relative",
               }}
             >
-              {ann.isPinned && <div style={{ position: "absolute", top: 10, right: 10, background: "#d97706", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>{lang === "ar" ? "مثبت" : "Pinned"}</div>}
+              {ann.isPinned && <div style={{ position: "absolute", top: 10, right: 10, background: "#d97706", color: "#fff", fontSize: "0.7rem", padding: "2px 6px", borderRadius: 4 }}>{lang === "ar" ? "مثبّت" : "Pinned"}</div>}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: "1rem" }}>{title}</div>
@@ -104,7 +104,7 @@ export default function Announcements({ currentUser }) {
                   fontSize: "0.85rem", cursor: isRead(ann) ? "not-allowed" : "pointer", opacity: isRead(ann) ? 0.5 : 1,
                 }}
               >
-                {isRead(ann) ? (lang === "ar" ? "مقروء" : "Read") : (lang === "ar" ? "تحديد كمقروء" : "Mark as read")}
+                {isRead(ann) ? (lang === "ar" ? "مقروء" : "Read") : (lang === "ar" ? "تعليم كمقروء" : "Mark as read")}
               </button>
             </div>
           );

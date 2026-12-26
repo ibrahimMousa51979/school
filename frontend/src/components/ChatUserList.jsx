@@ -6,9 +6,9 @@ const roleLabels = {
   ar: {
     admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير",
     teacher: "معلم", supervisor: "مشرف", floor_supervisor: "مشرف طابق",
-    transport_manager: "مدير المواصلات", bus_supervisor: "مشرف حافلة", driver: "سائق",
-    accountant: "محاسب", accounting_manager: "مدير محاسبة", receptionist: "موظف استقبال",
-    security: "أمن", cleaner: "عامل نظافة", nurse: "ممرض", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر",
+    transport_manager: "مدير النقل", bus_supervisor: "مشرف حافلة", driver: "سائق",
+    accountant: "محاسب", accounting_manager: "مدير المحاسبة", receptionist: "موظف استقبال",
+    security: "مسؤول الأمن", cleaner: "عامل نظافة", nurse: "ممرض", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر",
   },
   en: {
     admin: "System Admin", school_admin: "School Admin", vice_principal: "Vice Principal",
@@ -30,7 +30,7 @@ export default function ChatUserList({ onSelectUser }) {
     api.get("/school/chat/users").then((r) => {
       if (active) setUsers(r.data.users || []);
     }).catch((err) => {
-      if (active) setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل جهات الاتصال." : "Unable to load chat contacts."));
+      if (active) setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل جهات الاتصال." : "Unable to load chat contacts."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [lang]);

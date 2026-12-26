@@ -47,7 +47,7 @@ export default function ParentPortalTab() {
         invoices: invoices.data.invoices || [],
       });
     }).catch((err) => {
-      if (active) setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل بوابة ولي الأمر." : "Unable to load the parent portal."));
+      if (active) setError(err.response?.data?.message || (lang === "ar" ? "تعذّر تحميل بوابة ولي الأمر." : "Unable to load the parent portal."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +64,7 @@ export default function ParentPortalTab() {
     </nav>
     {activePanel === "payments" ? <PaymentTab currentUser={{ _id: null, role: "parent" }} /> : (
       <>
-    <section><h3>{lang === "ar" ? "طلابي" : "My students"}</h3>{data.students.length ? <ul>{data.students.map((student) => <li key={student._id} style={{display:"flex",alignItems:"center",gap:10,marginBlock:8}}><ProfilePhoto imagePath={"/school/profile-photos/students/"+student._id} name={student.firstName} size={40}/><span>{student.firstName} {student.lastName} · {student.admissionNumber} · {student.classroom?.name} {student.classroom?.section}</span></li>)}</ul> : <p>{lang === "ar" ? "لا يوجد طلاب مرتبطون بحساب ولي الأمر هذا. تواصل مع استقبال المدرسة." : "No students are linked to this parent account. Contact school reception."}</p>}</section>
+    <section><h3>{lang === "ar" ? "الطلاب المرتبطون بي" : "My students"}</h3>{data.students.length ? <ul>{data.students.map((student) => <li key={student._id} style={{display:"flex",alignItems:"center",gap:10,marginBlock:8}}><ProfilePhoto imagePath={"/school/profile-photos/students/"+student._id} name={student.firstName} size={40}/><span>{student.firstName} {student.lastName} · {student.admissionNumber} · {student.classroom?.name} {student.classroom?.section}</span></li>)}</ul> : <p>{lang === "ar" ? "لا يوجد طلاب مرتبطون بحساب ولي الأمر هذا. تواصل مع مكتب استقبال المدرسة." : "No students are linked to this parent account. Contact school reception."}</p>}</section>
     <section><h3>{lang === "ar" ? "الحضور" : "Attendance"}</h3>{data.records.length ? <ul>{data.records.slice(0, 100).map((item) => <li key={item._id}>{formatDate(item.date)} · {item.student?.firstName} {item.student?.lastName} · {attendanceStatusLabel(item.status)} · {item.checkIn ? new Date(item.checkIn).toLocaleTimeString(locale) : "—"}{item.checkOut ? (lang === "ar" ? " إلى " : " to ") + new Date(item.checkOut).toLocaleTimeString(locale) : ""}</li>)}</ul> : <p>{lang === "ar" ? "لا توجد سجلات حضور." : "No attendance records."}</p>}</section>
     <section><h3>{lang === "ar" ? "درجات الامتحانات" : "Exam marks"}</h3>{data.marks.length ? <ul>{data.marks.map((item) => <li key={item._id}>{item.student?.firstName} · {item.exam?.subject?.name || item.exam?.name}: {item.marks}/{item.exam?.maxMarks} ({item.letterGrade})</li>)}</ul> : <p>{lang === "ar" ? "لا توجد درجات امتحانات متاحة." : "No exam marks available."}</p>}</section>
     <section><h3>{lang === "ar" ? "الفواتير" : "Invoices"}</h3>{data.invoices.length ? <ul>{data.invoices.map((item) => <li key={item._id}>{item.invoiceNumber} · {item.description} · {item.currency} {item.amount} · {lang === "ar" ? "المدفوع" : "paid"} {item.paidAmount} · {invoiceStatusLabel(item.status)} · {lang === "ar" ? "تاريخ الاستحقاق" : "due"} {formatDate(item.dueDate)}</li>)}</ul> : <p>{lang === "ar" ? "لا توجد فواتير." : "No invoices."}</p>}</section>
