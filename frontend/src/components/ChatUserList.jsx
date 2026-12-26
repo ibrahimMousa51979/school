@@ -30,12 +30,12 @@ export default function ChatUserList({ onSelectUser }) {
     api.get("/school/chat/users").then((r) => {
       if (active) setUsers(r.data.users || []);
     }).catch((err) => {
-      if (active) setError(err.response?.data?.message || "Unable to load chat contacts.");
+      if (active) setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل جهات الاتصال." : "Unable to load chat contacts."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [lang]);
 
-  if (loading) return <p>جاري تحميل جهات الاتصال...</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل جهات الاتصال..." : "Loading chat contacts..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   const labels = roleLabels[lang];

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Check, CheckCheck, Clock } from "lucide-react";
 
 export default function ChatMessage({ message, me, lang = "ar" }) {
+  const isArabic = String(lang || "ar").toLowerCase().startsWith("ar");
   const [status, setStatus] = useState(message.readBy?.includes(me) ? "read" : "sent");
   const isMine = String(message.sender?._id || message.sender) === String(me);
   const isSystem = message.messageType === "system";
-  const time = message.createdAt ? new Date(message.createdAt).toLocaleTimeString([lang === "ar" ? "ar-AE" : "en-US"], { hour: "2-digit", minute: "2-digit" }) : "";
+  const time = message.createdAt ? new Date(message.createdAt).toLocaleTimeString([isArabic ? "ar-AE" : "en-US"], { hour: "2-digit", minute: "2-digit" }) : "";
 
   return (
     <div style={{
@@ -17,7 +18,7 @@ export default function ChatMessage({ message, me, lang = "ar" }) {
         display: "grid", placeItems: "center", fontWeight: 700, color: "#176b49",
         fontSize: "0.8rem", marginInlineEnd: 8, flex: "0 0 auto",
       }}>
-        {String(message.sender?.name || message.sender || "U").charAt(0).toUpperCase()}
+        {String(message.sender?.name || message.sender || (isArabic ? "م" : "U")).charAt(0).toUpperCase()}
       </div>}
 
       <div style={{
@@ -30,16 +31,16 @@ export default function ChatMessage({ message, me, lang = "ar" }) {
       }}>
         {message.content && <div style={{ whiteSpace: "pre-wrap", fontSize: "0.95rem", lineHeight: 1.5 }}>{message.content}</div>}
         {(message.attachmentUrl || message.attachmentName) && <div style={{ marginTop: 8, fontSize: "0.85rem", color: "#577080" }}>
-          📎 {message.attachmentName || "Attachment"}
+          📎 {message.attachmentName || (isArabic ? "مرفق" : "Attachment")}
         </div>}
         <div style={{
           display: "flex", alignItems: "center", gap: 6, marginTop: 8,
           justifyContent: isMine ? "flex-end" : "flex-start",
         }}>
           <span style={{ fontSize: "0.72rem", color: isMine ? "#15803d" : "#6a7e8c" }}>{time}</span>
-          {isMine && status === "read" && <CheckCheck size={12} color="#16a34a" />}
-          {isMine && status === "sent" && <Check size={12} color="#6a7e8c" />}
-          {isMine && status === "pending" && <Clock size={12} color="#6a7e8c" />}
+          {isMine && status === "read" && <span role="img" aria-label={isArabic ? "تمت قراءتها" : "Read"} title={isArabic ? "تمت قراءتها" : "Read"}><CheckCheck size={12} color="#16a34a" /></span>}
+          {isMine && status === "sent" && <span role="img" aria-label={isArabic ? "تم إرسالها" : "Sent"} title={isArabic ? "تم إرسالها" : "Sent"}><Check size={12} color="#6a7e8c" /></span>}
+          {isMine && status === "pending" && <span role="img" aria-label={isArabic ? "قيد الإرسال" : "Sending"} title={isArabic ? "قيد الإرسال" : "Sending"}><Clock size={12} color="#6a7e8c" /></span>}
         </div>
       </div>
 
@@ -48,7 +49,7 @@ export default function ChatMessage({ message, me, lang = "ar" }) {
         display: "grid", placeItems: "center", fontWeight: 700, color: "#176b49",
         fontSize: "0.8rem", marginInlineStart: 8, flex: "0 0 auto",
       }}>
-        {String(typeof me === "object" ? (me.name || "U") : "U").charAt(0).toUpperCase()}
+        {String(typeof me === "object" ? (me.name || (isArabic ? "م" : "U")) : (isArabic ? "م" : "U")).charAt(0).toUpperCase()}
       </div>}
     </div>
   );

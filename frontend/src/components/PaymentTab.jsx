@@ -5,6 +5,25 @@ import api from "../api/axiosClient";
 // an invoice. No card gateway is connected yet, so finance staff confirm
 // the payment after checking the bank transfer / receipt.
 export default function PaymentTab() {
+  const lang = String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
+  const methodLabel = (value) => ({
+    bank_transfer: lang === "ar" ? "تحويل بنكي" : "Bank transfer",
+    cash: lang === "ar" ? "نقدًا" : "Cash",
+    card: lang === "ar" ? "بطاقة" : "Card",
+    cheque: lang === "ar" ? "شيك" : "Cheque",
+    check: lang === "ar" ? "شيك" : "Check",
+    online: lang === "ar" ? "عبر الإنترنت" : "Online",
+  }[value] || value);
+  const statusLabel = (value) => ({
+    pending: lang === "ar" ? "قيد الانتظار" : "Pending",
+    completed: lang === "ar" ? "مكتملة" : "Completed",
+    confirmed: lang === "ar" ? "مؤكدة" : "Confirmed",
+    approved: lang === "ar" ? "معتمدة" : "Approved",
+    paid: lang === "ar" ? "مدفوعة" : "Paid",
+    rejected: lang === "ar" ? "مرفوضة" : "Rejected",
+    failed: lang === "ar" ? "فاشلة" : "Failed",
+    cancelled: lang === "ar" ? "ملغاة" : "Cancelled",
+  }[value] || value);
   const [payments, setPayments] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [invoiceId, setInvoiceId] = useState("");
@@ -26,7 +45,7 @@ export default function PaymentTab() {
         setInvoices(open);
         if (open.length && !invoiceId) setInvoiceId(open[0]._id);
       })
-      .catch((err) => setError(err.response?.data?.message || "Unable to load payments."));
+      .catch((err) => setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الدفعات." : "Unable to load payments.")));
   };
 
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -42,11 +61,11 @@ export default function PaymentTab() {
         amount: Number(amount),
         paymentMethod: "bank_transfer",
       });
-      setNotice("تم تسجيل الدفعة كقيد الانتظار. ستؤكدها الحسابات بعد مراجعة التحويل.");
+      setNotice(lang === "ar" ? "تم تسجيل الدفعة كقيد الانتظار. ستؤكدها الحسابات بعد مراجعة التحويل." : "Your payment has been recorded as pending. Finance will confirm it after reviewing the transfer.");
       setAmount("");
       load();
     } catch (err) {
-      setError(err.response?.data?.message || "تعذر تسجيل الدفعة.");
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذر تسجيل الدفعة." : "Unable to record the payment."));
     } finally {
       setBusy(false);
     }
@@ -54,42 +73,43 @@ export default function PaymentTab() {
 
   return (
     <section>
-      <h3>الدفع / Payments</h3>
+      <h3>{lang === "ar" ? "الدفع" : "Payments"}</h3>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {invoices.length ? (
         <form onSubmit={submit}>
           <label>
-            الفاتورة
-            <select value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} required>
+            {lang === "ar" ? "الفاتورة" : "Invoice"}
+            <select value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} required aria-label={lang === "ar" ? "الفاتورة" : "Invoice"}>
               {invoices.map((i) => (
                 <option key={i._id} value={i._id}>
-                  {i.invoiceNumber} — {i.description} — المتبقي {i.amount - i.paidAmount} {i.currency}
+                  {i.invoiceNumber} — {i.description} — {lang === "ar" ? "المتبقي" : "Remaining"} {i.amount - i.paidAmount} {i.currency}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            المبلغ
+            {lang === "ar" ? "المبلغ" : "Amount"}
             <input type="number" min="0.01" step="0.01" required value={amount}
+              placeholder={lang === "ar" ? "أدخل المبلغ" : "Enter the amount"}
               onChange={(e) => setAmount(e.target.value)} />
           </label>
-          <button type="submit" disabled={busy}>{busy ? "..." : "تسجيل دفعة"}</button>
+          <button type="submit" disabled={busy}>{busy ? (lang === "ar" ? "جارٍ التسجيل…" : "Recording…") : (lang === "ar" ? "تسجيل دفعة" : "Record payment")}</button>
         </form>
       ) : (
-        <p>لا توجد فواتير مستحقة.</p>
+        <p>{lang === "ar" ? "لا توجد فواتير مستحقة." : "No outstanding invoices."}</p>
       )}
-      <h4>دفعاتي</h4>
+      <h4>{lang === "ar" ? "دفعاتي" : "My payments"}</h4>
       {payments.length ? (
         <ul>
           {payments.map((p) => (
             <li key={p._id}>
-              {p.invoice?.invoiceNumber || ""} · {p.amount} {p.currency} · {p.method} · {p.status}
+              {p.invoice?.invoiceNumber || ""} · {p.amount} {p.currency} · {methodLabel(p.method)} · {statusLabel(p.status)}
             </li>
           ))}
         </ul>
       ) : (
-        <p>لا توجد دفعات بعد.</p>
+        <p>{lang === "ar" ? "لا توجد دفعات بعد." : "No payments yet."}</p>
       )}
     </section>
   );

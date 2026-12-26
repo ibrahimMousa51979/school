@@ -27,11 +27,11 @@ export default function AcademicCalendar({ currentUser }) {
     let active = true;
     api.get("/school/calendar?limit=200")
       .then((r) => { if (active) setEvents(r.data.events || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load calendar."); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل التقويم." : "Unable to load calendar.")); setLoading(false); } });
     return () => { active = false; };
-  }, []);
+  }, [lang]);
 
-  if (loading) return <p>جارٍ تحميل التقويم...</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل التقويم..." : "Loading calendar..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   const now = new Date();

@@ -29,11 +29,11 @@ export default function BehaviorTracker({ currentUser }) {
           setLoading(false);
         }
       })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load behavior data."); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل بيانات السلوك." : "Unable to load behavior data.")); setLoading(false); } });
     return () => { active = false; };
-  }, [role]);
+  }, [role, lang]);
 
-  if (loading) return <p>جارٍ تحميل سجل السلوك...</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل سجل السلوك..." : "Loading behavior records..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
@@ -66,24 +66,24 @@ export default function BehaviorTracker({ currentUser }) {
         <table style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>
             <tr>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Student</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Type</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Category</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Title</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Points</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Date</th>
-              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>Recorded By</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "الطالب" : "Student"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "النوع" : "Type"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "الفئة" : "Category"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "العنوان" : "Title"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "النقاط" : "Points"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "التاريخ" : "Date"}</th>
+              <th style={{ textAlign: "right", padding: 8, borderBottom: "1px solid #e2e8f0" }}>{lang === "ar" ? "سجّله" : "Recorded By"}</th>
             </tr>
           </thead>
           <tbody>
             {behaviors.map((b) => (
               <tr key={b._id} style={{ borderBottom: "1px solid #f1f5f9" }}>
                 <td style={{ padding: 8 }}>{b.student?.firstName} {b.student?.lastName} ({b.student?.admissionNumber})</td>
-                <td style={{ padding: 8 }}>{b.type === "positive" ? <CheckCircle size={12} color="#16a34a" /> : <AlertCircle size={12} color="#dc2626" />} {b.type}</td>
+                <td style={{ padding: 8 }}>{b.type === "positive" ? <CheckCircle size={12} color="#16a34a" /> : <AlertCircle size={12} color="#dc2626" />} {lang === "ar" ? (b.type === "positive" ? "إيجابي" : b.type === "negative" ? "سلبي" : b.type) : (b.type === "positive" ? "Positive" : b.type === "negative" ? "Negative" : b.type)}</td>
                 <td style={{ padding: 8 }}>{categoryLabels[lang][b.category] || b.category}</td>
                 <td style={{ padding: 8 }}>{b.title}</td>
                 <td style={{ padding: 8 }}>{b.points}</td>
-                <td style={{ padding: 8 }}>{new Date(b.date).toLocaleDateString()}</td>
+                <td style={{ padding: 8 }}>{new Date(b.date).toLocaleDateString(lang === "ar" ? "ar-AE" : "en-US")}</td>
                 <td style={{ padding: 8 }}>{b.recordedBy?.name || "-"}</td>
               </tr>
             ))}

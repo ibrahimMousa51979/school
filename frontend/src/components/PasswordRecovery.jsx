@@ -2,7 +2,7 @@
 import api from "../api/axiosClient.js";
 
 export default function PasswordRecovery({ language = "ar", email: initialEmail = "", onBack, onComplete }) {
-  const isArabic = language === "ar";
+  const isArabic = String(language || "ar").toLowerCase().startsWith("ar");
   const [step, setStep] = useState("request");
   const [email, setEmail] = useState(initialEmail);
   const [channel, setChannel] = useState("email");
@@ -52,7 +52,7 @@ export default function PasswordRecovery({ language = "ar", email: initialEmail 
     <p>{isArabic ? "اختر طريقة استلام رمز التحقق." : "Choose where to receive your verification code."}</p>
     {step === "request" ? <form onSubmit={requestCode} style={{ display: "grid", gap: 12 }}>
       <label>{isArabic ? "البريد الإلكتروني للحساب" : "Account email"}<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label>{isArabic ? "إرسال الرمز عبر" : "Send code by"}<select value={channel} onChange={(event) => setChannel(event.target.value)}><option value="email">{isArabic ? "البريد الإلكتروني" : "Email"}</option><option value="sms">SMS</option><option value="both">{isArabic ? "البريد والرسائل النصية" : "Email and SMS"}</option></select></label>
+      <label>{isArabic ? "إرسال الرمز عبر" : "Send code by"}<select value={channel} onChange={(event) => setChannel(event.target.value)}><option value="email">{isArabic ? "البريد الإلكتروني" : "Email"}</option><option value="sms">{isArabic ? "رسالة نصية (SMS)" : "SMS"}</option><option value="both">{isArabic ? "البريد والرسائل النصية" : "Email and SMS"}</option></select></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? (isArabic ? "جارٍ الإرسال..." : "Sending...") : (isArabic ? "إرسال رمز التحقق" : "Send verification code")}</button>
     </form> : <form onSubmit={resetPassword} style={{ display: "grid", gap: 12 }}>

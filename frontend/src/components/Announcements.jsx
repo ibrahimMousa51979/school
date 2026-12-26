@@ -24,24 +24,24 @@ export default function Announcements({ currentUser }) {
     let active = true;
     api.get(`/school/announcements?limit=100`)
       .then((r) => { if (active) setAnnouncements(r.data.announcements || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load announcements."); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الإعلانات." : "Unable to load announcements.")); setLoading(false); } });
     return () => { active = false; };
-  }, [currentUser?.role]);
+  }, [currentUser?.role, lang]);
 
   const markRead = async (id) => {
     try {
       await api.post(`/school/announcements/${id}/read`);
       setAnnouncements((prev) => prev.map((a) => (a._id === id ? { ...a, readBy: [...(a.readBy || []), me] } : a)));
-      setNotice("تم التحديد كمقروء.");
+      setNotice(lang === "ar" ? "تم التحديد كمقروء." : "Marked as read.");
     } catch (e) {
-      setError("Unable to mark as read.");
+      setError(lang === "ar" ? "تعذر التحديد كمقروء." : "Unable to mark as read.");
     }
   };
 
   const isRead = (a) => (a.readBy || []).includes(me);
   const isExpired = (a) => a.expiresAt && new Date(a.expiresAt) < new Date();
 
-  if (loading) return <p>جارٍ تحميل الإعلانات...</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل الإعلانات..." : "Loading announcements..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   const activeAnnouncements = announcements.filter((a) => !isExpired(a));
@@ -84,7 +84,7 @@ export default function Announcements({ currentUser }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", color: "#6a7e8c", marginTop: 4 }}>
                     <Pin size={12} fill="#d97706" /> <span>{pl}</span>
                     <User size={12} /> <span>{al}</span>
-                    <Clock size={12} /> <span>{new Date(ann.publishAt).toLocaleDateString()}</span>
+                    <Clock size={12} /> <span>{new Date(ann.publishAt).toLocaleDateString(lang === "ar" ? "ar-AE" : "en-US")}</span>
                   </div>
                 </div>
                 {!isRead(ann) && <ShieldAlert size={16} color="#176b49" />}
@@ -104,7 +104,7 @@ export default function Announcements({ currentUser }) {
                   fontSize: "0.85rem", cursor: isRead(ann) ? "not-allowed" : "pointer", opacity: isRead(ann) ? 0.5 : 1,
                 }}
               >
-                {isRead(ann) ? (lang === "ar" ? "مقروء" : "Read") : (lang === "ar" ? "Determine as read" : "Mark as read")}
+                {isRead(ann) ? (lang === "ar" ? "مقروء" : "Read") : (lang === "ar" ? "تحديد كمقروء" : "Mark as read")}
               </button>
             </div>
           );

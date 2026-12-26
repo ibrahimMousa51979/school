@@ -92,7 +92,7 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
       });
       await savePhoto(photoData);
     } catch (e) {
-      setError(e.message || (isArabic ? "تعذر تحميل الصورة." : "Could not load photo."));
+      setError(e.message || (isArabic ? "تعذر قراءة الصورة." : "Could not load photo."));
     }
   }
 
@@ -148,14 +148,14 @@ export default function ProfilePhoto({ imagePath, uploadPath, name, canUpload = 
 
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 8, verticalAlign: "middle" }}>
     <span style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", display: "inline-grid", placeItems: "center", background: "#e7eef2", color: "#577080", flex: "0 0 auto" }}>
-      {src ? <img src={src} alt={name ? `${name} profile` : "Profile"} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <UserRound size={Math.round(size * 0.55)} />}
+      {src ? <img src={src} alt={name ? (isArabic ? `صورة ${name}` : `${name} profile`) : (isArabic ? "الصورة الشخصية" : "Profile")} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <UserRound size={Math.round(size * 0.55)} />}
     </span>
     {canUpload && <span style={{ display: "inline-flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-      <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} title={isArabic ? "تحميل صورة" : "Upload photo"} style={actionStyle}>
-        <Upload size={14} />{isArabic ? "تحميل" : "Upload"}
+      <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} title={isArabic ? "رفع صورة" : "Upload photo"} aria-label={isArabic ? "رفع صورة" : "Upload photo"} style={actionStyle}>
+        <Upload size={14} />{isArabic ? "رفع" : "Upload"}
       </button>
-      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy} style={{ display: "none" }} />
-      <button type="button" onClick={openCamera} disabled={busy} title={isArabic ? "التقاط صورة بالكاميرا" : "Take a photo"} style={actionStyle}>
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy} aria-label={isArabic ? "رفع صورة" : "Upload photo"} style={{ display: "none" }} />
+      <button type="button" onClick={openCamera} disabled={busy} title={isArabic ? "التقاط صورة بالكاميرا" : "Take a photo"} aria-label={isArabic ? "التقاط صورة بالكاميرا" : "Take a photo"} style={actionStyle}>
         <Camera size={14} />{isArabic ? "التقاط" : "Capture"}
       </button>
       {busy && <small>{isArabic ? "جارٍ الحفظ..." : "Saving..."}</small>}

@@ -18,21 +18,21 @@ export default function DocumentManager({ currentUser }) {
     let active = true;
     api.get("/school/documents?limit=100")
       .then((r) => { if (active) setDocuments(r.data.documents || []); setLoading(false); })
-      .catch((err) => { if (active) { setError(err.response?.data?.message || "Unable to load documents."); setLoading(false); } });
+      .catch((err) => { if (active) { setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل المستندات." : "Unable to load documents.")); setLoading(false); } });
     return () => { active = false; };
-  }, []);
+  }, [lang]);
 
   const downloadDoc = async (doc) => {
     try {
       await api.post(`/school/documents/${doc._id}/access`);
       if (doc.fileUrl) window.open(doc.fileUrl, "_blank", "noopener,noreferrer");
-      setNotice("تم تسجيل الوصول للمستند.");
+      setNotice(lang === "ar" ? "تم تسجيل الوصول إلى المستند." : "Document access logged.");
     } catch (e) {
-      setError("Unable to log access.");
+      setError(lang === "ar" ? "تعذر تسجيل الوصول إلى المستند." : "Unable to log access.");
     }
   };
 
-  if (loading) return <p>جارٍ تحميل المستندات...</p>;
+  if (loading) return <p>{lang === "ar" ? "جارٍ تحميل المستندات..." : "Loading documents..."}</p>;
   if (error) return <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>;
 
   return (
@@ -65,8 +65,8 @@ export default function DocumentManager({ currentUser }) {
                   <FileText size={18} color="#6b7280" />
                   <div style={{ fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</div>
                 </div>
-                <div style={{ fontSize: "0.8rem", color: "#6a7e8c" }}>{cl} · {doc.fileName} · {Math.round((doc.fileSize || 0) / 1024)} KB</div>
-                {doc.student && <div style={{ fontSize: "0.8rem", color: "#6a7e8c" }}>Student: {doc.student?.firstName} {doc.student?.lastName}</div>}
+                <div style={{ fontSize: "0.8rem", color: "#6a7e8c" }}>{cl} · {doc.fileName} · {Math.round((doc.fileSize || 0) / 1024)} {lang === "ar" ? "كيلوبايت" : "KB"}</div>
+                {doc.student && <div style={{ fontSize: "0.8rem", color: "#6a7e8c" }}>{lang === "ar" ? "الطالب:" : "Student:"} {doc.student?.firstName} {doc.student?.lastName}</div>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button

@@ -49,7 +49,7 @@ export default function ChatRoom({ currentUser }) {
       }
     });
     socket.on("message_error", (data) => {
-      if (active) setError(data.error || "Unable to send message.");
+      if (active) setError(data.error || (lang === "ar" ? "تعذر إرسال الرسالة." : "Unable to send message."));
     });
 
     return () => {
@@ -75,7 +75,7 @@ export default function ChatRoom({ currentUser }) {
         return exists ? prev.map((r) => (String(r._id) === String(room._id) ? room : r)) : [room, ...prev];
       });
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to start chat.");
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذر بدء المحادثة." : "Unable to start chat."))
     }
   };
 
@@ -85,9 +85,9 @@ export default function ChatRoom({ currentUser }) {
       setMessages(res.data.messages || []);
       setTimeout(scrollToBottom, 100);
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to load messages.");
+      setError(err.response?.data?.message || (lang === "ar" ? "تعذر تحميل الرسائل." : "Unable to load messages."))
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     selectedRoomRef.current = selectedRoom;
@@ -101,7 +101,7 @@ export default function ChatRoom({ currentUser }) {
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim()) return;
-    if (!selectedRoom) return setError("Please select or start a chat first.");
+    if (!selectedRoom) return setError(lang === "ar" ? "اختر محادثة أو ابدأ محادثة أولاً." : "Please select or start a chat first.");
     setSending(true);
     setError("");
     try {
@@ -114,7 +114,7 @@ export default function ChatRoom({ currentUser }) {
       socketRef.current?.emit("mark_read", String(selectedRoom._id));
       scrollToBottom();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to send message.");
+      setError(err.response?.data?.message || (lang === "ar" ? "فشل إرسال الرسالة." : "Failed to send message."))
     } finally {
       setSending(false);
     }
@@ -124,8 +124,8 @@ export default function ChatRoom({ currentUser }) {
   if (error) return <p role="alert" style={{ color: "#b91c1c", padding: 12 }}>{error}</p>;
 
   const labels = {
-    ar: { admin: "مدير", school_admin: "مدير مدرسة", vice_principal: "نائب مدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "أمن", receptionist: "استقبال", transport_manager: "موصل", driver: "سائق", accountant: "محاسب", cleaner: "عامل", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير محاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
-    en: { admin: "Admin", school_admin: "School Admin", vice_principal: "Vice Principal", teacher: "Teacher", supervisor: "Supervisor", parent: "Parent", student: "Student", guardian: "Guardian", nurse: "Nurse", security: "Security", receptionist: "Receptionist", transport_manager: "Transport", driver: "Driver", accountant: "Accountant", cleaner: "Cleaner", floor_supervisor: "Floor Supervisor", bus_supervisor: "Bus Supervisor", accounting_manager: "Accounting Manager", direct: "Direct", group: "Group", class: "Class", school: "School" },
+    ar: { admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "أمن", receptionist: "موظف استقبال", transport_manager: "مدير المواصلات", driver: "سائق", accountant: "محاسب", cleaner: "عامل نظافة", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير محاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
+    en: { admin: "System Admin", school_admin: "School Admin", vice_principal: "Vice Principal", teacher: "Teacher", supervisor: "Supervisor", parent: "Parent", student: "Student", guardian: "Guardian", nurse: "Nurse", security: "Security", receptionist: "Receptionist", transport_manager: "Transport Manager", driver: "Driver", accountant: "Accountant", cleaner: "Cleaner", floor_supervisor: "Floor Supervisor", bus_supervisor: "Bus Supervisor", accounting_manager: "Accounting Manager", direct: "Direct", group: "Group", class: "Class", school: "School" },
   }[lang];
 
   return (
@@ -157,11 +157,11 @@ export default function ChatRoom({ currentUser }) {
                   }}
                 >
                   <div style={{ width: 30, height: 30, borderRadius: "50%", background: "#e2e8f0", display: "grid", placeItems: "center", fontWeight: 700, color: "#176b49", flex: "0 0 auto" }}>
-                    {(room.name || room.type || "R").charAt(0).toUpperCase()}
+                    {(room.name || labels[room.type] || room.type || (lang === "ar" ? "غ" : "R")).charAt(0).toUpperCase()}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {room.name || (room.type === "direct" ? "Direct chat" : labels[room.type] || room.type)}
+                      {room.name || (room.type === "direct" ? (lang === "ar" ? "محادثة مباشرة" : "Direct chat") : labels[room.type] || room.type)}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "#6a7e8c" }}>
                       {room.members?.length || 0} {lang === "ar" ? "عضو" : "members"} ·
@@ -180,12 +180,12 @@ export default function ChatRoom({ currentUser }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {!selectedRoom && selectedUser && (
               <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#e7eef2", display: "grid", placeItems: "center", fontWeight: 700, color: "#176b49" }}>
-                {String(selectedUser.name || "U").charAt(0).toUpperCase()}
+                {String(selectedUser.name || (lang === "ar" ? "م" : "U")).charAt(0).toUpperCase()}
               </div>
             )}
             {selectedRoom && (
               <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#dcfce7", display: "grid", placeItems: "center", fontWeight: 700, color: "#14532d" }}>
-                {(selectedRoom.name || "R").charAt(0).toUpperCase()}
+                {(selectedRoom.name || labels[selectedRoom.type] || selectedRoom.type || (lang === "ar" ? "غ" : "R")).charAt(0).toUpperCase()}
               </div>
             )}
             <div>
@@ -198,7 +198,7 @@ export default function ChatRoom({ currentUser }) {
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button type="button" onClick={() => { setSelectedRoom(null); setSelectedUser(null); setMessages([]); }} style={{ padding: "6px 10px", border: "1px solid #e2e8f0", borderRadius: 6, background: "#fff", cursor: "pointer" }}>
+            <button type="button" aria-label={lang === "ar" ? "إغلاق المحادثة" : "Close conversation"} title={lang === "ar" ? "إغلاق المحادثة" : "Close conversation"} onClick={() => { setSelectedRoom(null); setSelectedUser(null); setMessages([]); }} style={{ padding: "6px 10px", border: "1px solid #e2e8f0", borderRadius: 6, background: "#fff", cursor: "pointer" }}>
               <Menu size={16} />
             </button>
           </div>
@@ -230,6 +230,7 @@ export default function ChatRoom({ currentUser }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={lang === "ar" ? "اكتب رسالة..." : "Type a message..."}
+              aria-label={lang === "ar" ? "اكتب رسالة" : "Type a message"}
               rows={1}
               style={{
                 width: "100%", minHeight: 36, maxHeight: 120, padding: "10px 14px",
@@ -237,7 +238,7 @@ export default function ChatRoom({ currentUser }) {
                 resize: "vertical", outline: "none",
               }}
             />
-            <button type="submit" disabled={sending || !input.trim() || !selectedRoom} style={{
+            <button type="submit" aria-label={lang === "ar" ? "إرسال الرسالة" : "Send message"} title={lang === "ar" ? "إرسال الرسالة" : "Send message"} disabled={sending || !input.trim() || !selectedRoom} style={{
               background: "#176b49", color: "#fff", border: 0, borderRadius: 10, padding: "10px 16px",
               fontWeight: 700, cursor: sending || !input.trim() || !selectedRoom ? "not-allowed" : "pointer", opacity: (sending || !input.trim() || !selectedRoom) ? 0.5 : 1,
             }}>
