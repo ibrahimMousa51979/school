@@ -23,6 +23,7 @@ import paymentRouter from "./schoolPayment.router.js";
 import testRouter from "./schoolTest.router.js";
 import facilityRouter from "./schoolFacility.router.js";
 import notificationRouter from "./schoolNotification.router.js";
+import postRouter from "./schoolPost.router.js";
 
 const router = Router();
 const signedIn = authenticate;
@@ -157,6 +158,7 @@ router.use("/payments", paymentRouter);
 router.use("/tests", testRouter);
 router.use("/facilities", facilityRouter);
 router.use("/notifications", notificationRouter);
+router.use("/posts", postRouter);
 
 export default router;
 

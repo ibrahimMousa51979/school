@@ -7,6 +7,7 @@ import SapIntegrationPanel from "./SapIntegrationPanel";
 import ProfilePhoto from "./ProfilePhoto";
 import ChatRoom from "./ChatRoom";
 import Announcements from "./Announcements";
+import SchoolPosts from "./SchoolPosts";
 import { todayLocal, academicYearFor, currentTermLabel } from "../utils/dates.js";
 import SchoolTests from "./SchoolTests";
 import AcademicCalendar from "./AcademicCalendar";
@@ -27,7 +28,7 @@ const panelNames = [
   ["timetable", "Timetable", "الجدول الدراسي"], ["exams", "Exams", "الامتحانات"], ["marks", "Marks", "الدرجات"],
   ["attendance", "Student Attendance", "حضور الطلاب"], ["transport", "Buses & Routes", "الحافلات والمسارات"],
   ["finance", "Accounting", "المحاسبة"], ["payments", "Payments", "المدفوعات"], ["sap", "SAP Integration", "تكامل SAP"],
-  ["announcements", "Announcements", "الإعلانات"], ["tests", "Tests (Google Forms)", "الاختبارات"], ["calendar", "Academic Calendar", "التقويم الأكاديمي"], ["behavior", "Behavior Tracker", "متابعة السلوك"],
+  ["announcements", "Announcements", "الإعلانات"], ["posts", "School Posts", "منشورات المدرسة"], ["tests", "Tests (Google Forms)", "الاختبارات"], ["calendar", "Academic Calendar", "التقويم الأكاديمي"], ["behavior", "Behavior Tracker", "متابعة السلوك"],
   ["documents", "Documents", "المستندات"], ["audit-log", "Audit Log", "سجل التدقيق"], ["visitors", "Visitors & Security", "الزوار والأمن"], ["nursing", "School Nursing", "التمريض المدرسي"],
   ["facilities", "Facilities & Equipment", "المرافق والمعدات"], ["registers", "School Registers", "سجلات المدرسة"], ["chat", "School Chat", "محادثة المدرسة"],
 ];
@@ -234,6 +235,7 @@ export default function SchoolManagementTab({ user }) {
     if (id === "visitors") return ["admin", "school_admin", "vice_principal", "receptionist", "security"].includes(role);
     if (id === "payments") return ["admin", "school_admin", "vice_principal", "accountant", "accounting_manager", "parent"].includes(role);
     if (id === "announcements") return true;
+    if (id === "posts") return true;
     if (id === "tests") return true;
     if (id === "calendar") return true;
     if (id === "behavior") return ["admin", "school_admin", "vice_principal", "teacher", "supervisor", "floor_supervisor", "parent"].includes(role);
@@ -393,6 +395,7 @@ export default function SchoolManagementTab({ user }) {
       {panel === "registers" && <SchoolRegisters user={user} />}
       {panel === "sap" && <SapIntegrationPanel transactions={data.transactions} onRefresh={refresh} />}
       {panel === "announcements" && <Announcements currentUser={user} />}
+      {panel === "posts" && <SchoolPosts currentUser={user} />}
       {panel === "tests" && <SchoolTests currentUser={user} />}
       {panel === "calendar" && <AcademicCalendar currentUser={user} />}
       {panel === "behavior" && <BehaviorTracker currentUser={user} />}

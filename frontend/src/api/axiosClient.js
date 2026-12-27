@@ -5,7 +5,8 @@ import axios from "axios";
 const configured = import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL || "";
 export const apiBaseURL = configured || "/api";
 export const socketURL = configured || undefined; // undefined = same origin
-const api = axios.create({ baseURL: apiBaseURL, timeout: 30000 });
+// 90s timeout: free hosting (Render) may need ~a minute to wake up.
+const api = axios.create({ baseURL: apiBaseURL, timeout: 90000 });
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("school_token");
   config.headers = config.headers ?? {};

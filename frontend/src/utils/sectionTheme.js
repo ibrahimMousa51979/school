@@ -3,7 +3,7 @@ import {
   Landmark, IdCard, BookOpen, NotebookPen, Clock, PencilRuler, Trophy,
   CalendarCheck, Bus, Calculator, CreditCard, PlugZap, BellRing, ListChecks,
   CalendarDays, HeartHandshake, FolderOpen, ScrollText, ShieldCheck, Cross,
-  MessagesSquare, Warehouse, BookOpenCheck,
+  MessagesSquare, Warehouse, BookOpenCheck, Newspaper,
 } from "lucide-react";
 
 // Every school section has its own icon (logo) and its own colour.
@@ -39,6 +39,7 @@ export const sectionThemes = {
   chat:          { Icon: MessagesSquare,  color: "#0284c7", soft: "#e0f2fe" },
   facilities:    { Icon: Warehouse,       color: "#0e7490", soft: "#cffafe" },
   registers:     { Icon: BookOpenCheck,   color: "#15803d", soft: "#dcfce7" },
+  posts:         { Icon: Newspaper,       color: "#0369a1", soft: "#e0f2fe" },
 };
 
 export function sectionTheme(id) {

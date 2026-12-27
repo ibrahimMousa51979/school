@@ -5,12 +5,14 @@ import ProfilePhoto from "./ProfilePhoto";
 import PaymentTab from "./PaymentTab.jsx";
 import SchoolTests from "./SchoolTests.jsx";
 import Announcements from "./Announcements.jsx";
+import SchoolPosts from "./SchoolPosts.jsx";
 import { sectionTheme, sectionStyle } from "../utils/sectionTheme.js";
 import { SickLeaveCertificate, printArea } from "./SchoolRegisters.jsx";
 
 function SectionTitle({ id, children }) { const { Icon } = sectionTheme(id); return <h3 className="section-title" style={sectionStyle(id)}><span className="section-title-icon"><Icon size={20} /></span>{children}</h3>; }
 
 export default function ParentPortalTab() {
+  const currentUser = (() => { try { return JSON.parse(localStorage.getItem("school_user") || "null") || { _id: null, role: "parent" }; } catch { return { _id: null, role: "parent" }; } })();
   const lang = String(localStorage.getItem("school_lang") || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
   const locale = lang === "ar" ? "ar-AE" : "en-US";
   const attendanceStatusLabel = (value) => ({
@@ -42,7 +44,7 @@ export default function ParentPortalTab() {
   useEffect(() => {
     const onOpenPanel = (event) => {
       const id = event.detail;
-      setActivePanel(["tests", "payments", "announcements"].includes(id) ? id : "overview");
+      setActivePanel(["tests", "payments", "announcements", "posts"].includes(id) ? id : "overview");
     };
     window.addEventListener("school:open-panel", onOpenPanel);
     return () => window.removeEventListener("school:open-panel", onOpenPanel);
@@ -82,8 +84,9 @@ export default function ParentPortalTab() {
       <button type="button" onClick={() => setActivePanel("payments")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "payments" ? "#176b49" : "#fff", color: activePanel === "payments" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الدفع عبر الإنترنت" : "Online Payment"}</button>
       <button type="button" onClick={() => setActivePanel("tests")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "tests" ? "#176b49" : "#fff", color: activePanel === "tests" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الاختبارات" : "Tests"}</button>
       <button type="button" onClick={() => setActivePanel("announcements")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "announcements" ? "#176b49" : "#fff", color: activePanel === "announcements" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الإعلانات" : "Announcements"}</button>
+      <button type="button" onClick={() => setActivePanel("posts")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "posts" ? "#176b49" : "#fff", color: activePanel === "posts" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "منشورات المدرسة" : "School Posts"}</button>
     </nav>
-    {activePanel === "payments" ? <PaymentTab currentUser={{ _id: null, role: "parent" }} /> : activePanel === "tests" ? <SchoolTests currentUser={{ _id: null, role: "parent" }} /> : activePanel === "announcements" ? <Announcements currentUser={{ _id: null, role: "parent" }} /> : (
+    {activePanel === "payments" ? <PaymentTab currentUser={currentUser} /> : activePanel === "tests" ? <SchoolTests currentUser={currentUser} /> : activePanel === "announcements" ? <Announcements currentUser={currentUser} /> : activePanel === "posts" ? <SchoolPosts currentUser={currentUser} /> : (
       <>
     <section><SectionTitle id="students">{lang === "ar" ? "الطلاب المرتبطون بي" : "My students"}</SectionTitle>{data.students.length ? <ul>{data.students.map((student) => <li key={student._id} style={{display:"flex",alignItems:"center",gap:10,marginBlock:8}}><ProfilePhoto imagePath={"/school/profile-photos/students/"+student._id} name={student.firstName} size={64}/><span>{student.firstName} {student.lastName} · {student.admissionNumber} · {student.classroom?.name} {student.classroom?.section}
           <br /><small>{lang === "ar" ? "المصاريف" : "Fees"}: {student.feesStatus === "paid" ? (lang === "ar" ? "✅ مدفوعة بالكامل" : "✅ Paid in full") : student.feesStatus === "partial" ? (lang === "ar" ? `🟡 مدفوعة جزئيًا، المتبقي ${student.feesRemaining}` : `🟡 Partially paid, remaining ${student.feesRemaining}`) : student.feesStatus === "unpaid" ? (lang === "ar" ? `🔴 غير مدفوعة (${student.feesRemaining})` : `🔴 Unpaid (${student.feesRemaining})`) : (lang === "ar" ? "لا توجد فاتورة بعد" : "No invoice yet")}

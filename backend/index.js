@@ -89,8 +89,8 @@ app.use(cors({ origin(origin,callback){
   // Local development: localhost / 127.0.0.1 / LAN address on any port,
   // so opening the frontend via network IP does not cause "Network Error".
   try{const u=new URL(origin);const h=u.hostname;
-    if(h==="localhost"||h==="127.0.0.1") return callback(null,true);
     if(process.env.NODE_ENV==="production") return callback(new Error("Origin not allowed by CORS"));
+    if(h==="localhost"||h==="127.0.0.1") return callback(null,true);
     if(/^192\.168\.\d+\.\d+$/.test(h)||/^10\.\d+\.\d+\.\d+$/.test(h)||/^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(h)) return callback(null,true);
   }catch{}
   return callback(new Error("Origin not allowed by CORS"));
@@ -103,6 +103,7 @@ app.use("/auth", authLimiter);
 app.use("/school", apiLimiter);
 app.use("/site", apiLimiter);
 app.get("/", (_req, res) => res.json({ name: "Al Rawda School API", status: "running" }));
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/auth", authRouter);
 app.use("/school", schoolRouter);
 app.use("/site", siteRouter);

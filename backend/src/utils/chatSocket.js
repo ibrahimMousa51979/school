@@ -13,7 +13,7 @@ export function initChatSocket(httpServer) {
 
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL?.split(",") || ["http://localhost:5174"],
+      origin: (process.env.FRONTEND_URL || "http://localhost:5174").split(",").map((s) => s.trim()).filter(Boolean),
       methods: ["GET", "POST"],
       credentials: true,
     },
