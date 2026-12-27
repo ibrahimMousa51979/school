@@ -1,6 +1,11 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: (import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL) || "http://localhost:3100" });
+// Default: same-origin "/api" (Vite dev proxy locally, Nginx in production).
+// Set VITE_API_URL only when the API lives on a different domain.
+const configured = import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL || "";
+export const apiBaseURL = configured || "/api";
+export const socketURL = configured || undefined; // undefined = same origin
+const api = axios.create({ baseURL: apiBaseURL, timeout: 30000 });
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("school_token");
   config.headers = config.headers ?? {};

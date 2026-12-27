@@ -25,7 +25,7 @@ export default function DocumentManager({ currentUser }) {
   const downloadDoc = async (doc) => {
     try {
       await api.post(`/school/documents/${doc._id}/access`);
-      if (doc.fileUrl) window.open(doc.fileUrl, "_blank", "noopener,noreferrer");
+      if (/^https?:\/\//i.test(doc.fileUrl||"")) window.open(doc.fileUrl, "_blank", "noopener,noreferrer");
       setNotice(lang === "ar" ? "تم تسجيل الوصول إلى المستند." : "Document access logged.");
     } catch (e) {
       setError(lang === "ar" ? "تعذّر تسجيل الوصول إلى المستند." : "Unable to log access.");

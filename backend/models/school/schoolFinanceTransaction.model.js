@@ -9,6 +9,7 @@ const schoolFinanceTransactionSchema = new mongoose.Schema({
   date: { type: Date, required: true, default: Date.now },
   student: { type: mongoose.Schema.Types.ObjectId, ref: "SchoolStudent", default: null },
   invoice: { type: mongoose.Schema.Types.ObjectId, ref: "SchoolInvoice", default: null },
+  payment: { type: mongoose.Schema.Types.ObjectId, ref: "SchoolPayment", default: null },
   paymentMethod: { type: String, enum: ["cash", "card", "bank_transfer", "cheque", "other"], default: "other" },
   status: { type: String, enum: ["posted", "void"], default: "posted" },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },

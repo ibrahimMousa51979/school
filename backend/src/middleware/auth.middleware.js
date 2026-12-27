@@ -14,7 +14,7 @@ export const authenticate = async (req, res, next) => {
       return res.status(500).json({ message: "Authentication is not configured." });
     }
 
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
     const user = await userModel.findById(payload.sub).select("-password");
     if (!user) return res.status(401).json({ message: t(req, "unauthorized") });
     if (Number(payload.ver || 0) !== Number(user.tokenVersion || 0)) return res.status(401).json({ message: t(req, "unauthorized") });

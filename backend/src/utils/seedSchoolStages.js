@@ -23,7 +23,6 @@ export async function seedStandardSchoolStages() {
       filter: { code },
       update: {
         $set: { name, code, order, description, active: true },
-       
       },
       upsert: true,
     },

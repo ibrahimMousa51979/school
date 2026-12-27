@@ -90,7 +90,7 @@ export default function Announcements({ currentUser }) {
                 {!isRead(ann) && <ShieldAlert size={16} color="#176b49" />}
               </div>
               <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, color: "#17364b", marginBottom: 10 }}>{content}</div>
-              {ann.attachmentUrl && (
+              {/^https?:\/\//i.test(ann.attachmentUrl||"") && (
                 <div style={{ fontSize: "0.85rem", color: "#577080", marginBottom: 8 }}>
                   📎 <a href={ann.attachmentUrl} target="_blank" rel="noreferrer" style={{ color: "#176b49", textDecoration: "underline" }}>{lang === "ar" ? "عرض المرفق" : "View attachment"}</a>
                 </div>

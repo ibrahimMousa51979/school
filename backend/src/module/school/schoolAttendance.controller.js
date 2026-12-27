@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import { schoolStudentModel } from "../../../models/school/schoolStudent.model.js";
 import { schoolClassModel } from "../../../models/school/schoolClass.model.js";
 import { studentAttendanceModel } from "../../../models/school/studentAttendance.model.js";
+import { schoolStageModel } from "../../../models/school/schoolStage.model.js";
+import { schoolSickLeaveModel } from "../../../models/school/schoolSickLeave.model.js";
 import { schoolGuardianModel } from "../../../models/school/schoolGuardian.model.js";
 import { schoolAttendanceSettingsModel, SCHOOL_ATTENDANCE_METHODS } from "../../../models/school/schoolAttendanceSettings.model.js";
 
@@ -134,3 +136,77 @@ export const markClassAttendance = async (req, res) => {
   }
 };
 
+
+// Attendance register (سجل الحضور والغياب): every active student of a
+// class — or of all classes in a stage — for one day, with present/absent
+// status and whether an active sick leave covers that day. Printable.
+export const getAttendanceRegister = async (req, res) => {
+  try {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || "")) ? String(req.query.date) : dateKey();
+    const stageId = isId(req.query.stage) ? req.query.stage : null;
+    const classId = isId(req.query.classroom) ? req.query.classroom : null;
+
+    const classFilter = { active: true };
+    if (stageId) classFilter.stage = stageId;
+    if (classId) classFilter._id = classId;
+    // Role scoping mirrors listStudentAttendance.
+    if (req.user.role === "teacher") {
+      const assigned = await mongoose.model("TeachingAssignment").find({ teacher: req.user._id }).distinct("classroom");
+      classFilter._id = classId && assigned.some((id) => String(id) === String(classId)) ? classId : { $in: assigned };
+    }
+    if (req.user.role === "supervisor") {
+      const mine = await schoolClassModel.find({ supervisor: req.user._id }).distinct("_id");
+      classFilter._id = classId && mine.some((id) => String(id) === String(classId)) ? classId : { $in: mine };
+    }
+    if (req.user.role === "floor_supervisor") {
+      const mine = await schoolClassModel.find({ floorSupervisor: req.user._id }).distinct("_id");
+      classFilter._id = classId && mine.some((id) => String(id) === String(classId)) ? classId : { $in: mine };
+    }
+
+    const [stages, allClasses, classes] = await Promise.all([
+      schoolStageModel.find({ active: true }).sort({ order: 1 }).lean(),
+      schoolClassModel.find({ active: true }).populate("stage", "name code").sort({ name: 1, section: 1 }).lean(),
+      schoolClassModel.find(classFilter).populate("stage", "name code").sort({ name: 1, section: 1 }).lean(),
+    ]);
+    const classIds = classes.map((c) => c._id);
+    const students = await schoolStudentModel.find({ status: "active", classroom: { $in: classIds } })
+      .select("firstName middleName lastName admissionNumber classroom stage").sort({ firstName: 1, lastName: 1 }).limit(5000).lean();
+    const [records, sickLeaves] = await Promise.all([
+      studentAttendanceModel.find({ date, classroom: { $in: classIds } }).lean(),
+      schoolSickLeaveModel.find({ personType: "student", status: "active", fromDate: { $lte: date }, toDate: { $gte: date }, classroom: { $in: classIds } })
+        .select("student certificateNumber fromDate toDate").lean(),
+    ]);
+    const recordByStudent = new Map(records.map((r) => [String(r.student), r]));
+    const leaveByStudent = new Map(sickLeaves.map((l) => [String(l.student), l]));
+
+    const groups = classes.map((cls) => {
+      const rows = students.filter((s) => String(s.classroom) === String(cls._id)).map((s) => {
+        const record = recordByStudent.get(String(s._id));
+        const leave = leaveByStudent.get(String(s._id));
+        return {
+          student: s,
+          status: record?.status || "NotRecorded",
+          checkIn: record?.checkIn || null,
+          checkOut: record?.checkOut || null,
+          note: record?.note || "",
+          sickLeave: leave ? { certificateNumber: leave.certificateNumber, fromDate: leave.fromDate, toDate: leave.toDate } : null,
+        };
+      });
+      const count = (status) => rows.filter((r) => r.status === status).length;
+      return {
+        classroom: cls, rows,
+        summary: { total: rows.length, present: count("Present"), absent: count("Absent"),
+          late: count("Late"), excused: count("Excused"), notRecorded: count("NotRecorded"),
+          sickLeave: rows.filter((r) => r.sickLeave).length },
+      };
+    });
+    const totals = groups.reduce((acc, g) => {
+      for (const key of Object.keys(acc)) acc[key] += g.summary[key] || 0;
+      return acc;
+    }, { total: 0, present: 0, absent: 0, late: 0, excused: 0, notRecorded: 0, sickLeave: 0 });
+
+    return res.json({ date, stages, classes: allClasses, groups, totals });
+  } catch (error) {
+    return res.status(500).json({ message: "Unable to load the attendance register." });
+  }
+};

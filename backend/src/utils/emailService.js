@@ -42,7 +42,7 @@ export const sendPasswordResetEmail = async ({ email, code, language = "ar" }) =
   const template = emailTemplates.passwordReset({ code, language });
 
   return await sendEmail({
-    to,
+    to: email,
     subject: language === "ar" ? "إعادة تعيين كلمة المرور - مدرسة الروضة المحمدية" : "Password Reset - Al Rawda School",
     html: template.html,
     text: template.text,

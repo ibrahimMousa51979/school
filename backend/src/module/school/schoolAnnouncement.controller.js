@@ -1,5 +1,7 @@
 import { schoolAnnouncementModel } from "../../../models/school/schoolAnnouncement.model.js";
+import { notifySchool } from "../../../models/school/schoolNotification.model.js";
 import { schoolAuditLogModel } from "../../../models/school/schoolAuditLog.model.js";
+import { isSafeHttpUrl } from "../../utils/safeUrl.js";
 import { audienceFilter, canSeeAudience, LEADER_ROLES } from "../../utils/audience.js";
 
 function badRequest(message) {
@@ -74,6 +76,7 @@ export const createAnnouncement = async (req, res) => {
     } = req.body || {};
 
     if (!title || !content) throw badRequest("Title and content are required.");
+    if (attachmentUrl && !isSafeHttpUrl(attachmentUrl)) throw badRequest("Attachment link must be a valid http(s) URL.");
 
     const announcement = await schoolAnnouncementModel.create({
       title,
@@ -91,6 +94,7 @@ export const createAnnouncement = async (req, res) => {
     });
 
     await logAudit(req, "create", "Announcement", announcement._id, announcement.toObject());
+    await notifySchool({ type: "announcement", titleAr: announcement.titleAr || announcement.title, titleEn: announcement.title, bodyAr: announcement.contentAr || announcement.content, bodyEn: announcement.content, audience: ["all"], createdBy: req.user._id });
 
     await announcement.populate("author", "name email employeeId role");
 
@@ -108,6 +112,7 @@ export const updateAnnouncement = async (req, res) => {
       return res.status(403).json({ message: "You can only edit your own announcements." });
     }
 
+    if (req.body.attachmentUrl && !isSafeHttpUrl(req.body.attachmentUrl)) throw badRequest("Attachment link must be a valid http(s) URL.");
     const allowed = ["title", "titleAr", "content", "contentAr", "priority", "audience", "targetStages", "targetClassrooms", "expiresAt", "isPinned", "attachmentUrl"];
     const changes = {};
     for (const field of allowed) {

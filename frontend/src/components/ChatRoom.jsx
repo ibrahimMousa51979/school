@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, Send } from "lucide-react";
-import api from "../api/axiosClient.js";
+import api, { socketURL } from "../api/axiosClient.js";
 import { io } from "socket.io-client";
 import ChatUserList from "./ChatUserList.jsx";
 import ChatMessage from "./ChatMessage.jsx";
@@ -28,7 +28,7 @@ export default function ChatRoom({ currentUser }) {
     api.get("/school/chat/rooms").then((r) => { if (active) setRooms(r.data.rooms || []); setLoading(false); }).catch(() => { if (active) setLoading(false); });
 
     const token = localStorage.getItem("school_token");
-    const socket = io((import.meta.env.VITE_API_URL || import.meta.env.VITE_SCHOOL_API_URL) || "http://localhost:3100", {
+    const socket = io(socketURL, {
       auth: { token },
       transports: ["websocket", "polling"],
     });
@@ -124,8 +124,8 @@ export default function ChatRoom({ currentUser }) {
   if (error) return <p role="alert" style={{ color: "#b91c1c", padding: 12 }}>{error}</p>;
 
   const labels = {
-    ar: { admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "مسؤول الأمن", receptionist: "موظف استقبال", transport_manager: "مدير النقل", driver: "سائق", accountant: "محاسب", cleaner: "عامل نظافة", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير المحاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
-    en: { admin: "System Admin", school_admin: "School Admin", vice_principal: "Vice Principal", teacher: "Teacher", supervisor: "Supervisor", parent: "Parent", student: "Student", guardian: "Guardian", nurse: "Nurse", security: "Security", receptionist: "Receptionist", transport_manager: "Transport Manager", driver: "Driver", accountant: "Accountant", cleaner: "Cleaner", floor_supervisor: "Floor Supervisor", bus_supervisor: "Bus Supervisor", accounting_manager: "Accounting Manager", direct: "Direct", group: "Group", class: "Class", school: "School" },
+    ar: { admin: "مدير النظام", school_admin: "مدير المدرسة/ مديرة المدرسة", vice_principal: "نائب المدير", teacher: "معلم", supervisor: "مشرف", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر", nurse: "ممرض", security: "مسؤول الأمن", receptionist: "موظف استقبال", transport_manager: "مدير النقل", driver: "سائق", accountant: "محاسب", cleaner: "عامل نظافة", floor_supervisor: "مشرف طابق", bus_supervisor: "مشرف حافلة", accounting_manager: "مدير المحاسبة", direct: "مباشر", group: "مجموعة", class: "فصل", school: "مدرسة" },
+    en: { admin: "System Admin", school_admin: "School Principal", vice_principal: "Vice Principal", teacher: "Teacher", supervisor: "Supervisor", parent: "Parent", student: "Student", guardian: "Guardian", nurse: "Nurse", security: "Security", receptionist: "Receptionist", transport_manager: "Transport Manager", driver: "Driver", accountant: "Accountant", cleaner: "Cleaner", floor_supervisor: "Floor Supervisor", bus_supervisor: "Bus Supervisor", accounting_manager: "Accounting Manager", direct: "Direct", group: "Group", class: "Class", school: "School" },
   }[lang];
 
   return (

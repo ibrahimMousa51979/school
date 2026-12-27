@@ -4,14 +4,14 @@ import api from "../api/axiosClient.js";
 
 const roleLabels = {
   ar: {
-    admin: "مدير النظام", school_admin: "مدير المدرسة", vice_principal: "نائب المدير",
+    admin: "مدير النظام", school_admin: "مدير المدرسة/ مديرة المدرسة", vice_principal: "نائب المدير",
     teacher: "معلم", supervisor: "مشرف", floor_supervisor: "مشرف طابق",
     transport_manager: "مدير النقل", bus_supervisor: "مشرف حافلة", driver: "سائق",
     accountant: "محاسب", accounting_manager: "مدير المحاسبة", receptionist: "موظف استقبال",
     security: "مسؤول الأمن", cleaner: "عامل نظافة", nurse: "ممرض", parent: "ولي أمر", student: "طالب", guardian: "ولي أمر",
   },
   en: {
-    admin: "System Admin", school_admin: "School Admin", vice_principal: "Vice Principal",
+    admin: "System Admin", school_admin: "School Principal", vice_principal: "Vice Principal",
     teacher: "Teacher", supervisor: "Supervisor", floor_supervisor: "Floor Supervisor",
     transport_manager: "Transport Manager", bus_supervisor: "Bus Supervisor", driver: "Driver",
     accountant: "Accountant", accounting_manager: "Accounting Manager", receptionist: "Receptionist",

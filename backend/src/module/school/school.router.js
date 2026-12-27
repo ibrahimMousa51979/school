@@ -8,7 +8,10 @@ import * as finance from "./schoolFinance.controller.js";
 import * as security from "./schoolSecurity.controller.js";
 import * as parent from "./schoolParent.controller.js";
 import * as clinic from "./schoolClinic.controller.js";
+import * as sickLeave from "./schoolSickLeave.controller.js";
+import * as generalRegister from "./schoolGeneralRegister.controller.js";
 import * as sap from "./sapIntegration.controller.js";
+import * as search from "./schoolSearch.controller.js";
 import * as profilePhoto from "./schoolProfilePhoto.controller.js";
 import * as chat from "./schoolChat.controller.js";
 import announcementRouter from "./schoolAnnouncement.router.js";
@@ -17,6 +20,9 @@ import behaviorRouter from "./schoolBehavior.router.js";
 import documentRouter from "./schoolDocument.router.js";
 import auditLogRouter from "./schoolAuditLog.router.js";
 import paymentRouter from "./schoolPayment.router.js";
+import testRouter from "./schoolTest.router.js";
+import facilityRouter from "./schoolFacility.router.js";
+import notificationRouter from "./schoolNotification.router.js";
 
 const router = Router();
 const signedIn = authenticate;
@@ -31,6 +37,9 @@ const schoolAdmins = principals;
 const clinicStaff = [authenticate, restrictTo("admin", "school_admin", "vice_principal", "nurse")];
 const classroomStaff = [authenticate, restrictTo("admin", "school_admin", "vice_principal", "teacher", "supervisor", "floor_supervisor", "receptionist", "security", "transport_manager", "accountant", "accounting_manager")];
 
+// Global navbar search (role-scoped results).
+router.get("/search", authenticate, search.globalSearch);
+
 // School administration: distinct data and API namespace from the blog.
 router.get("/dashboard", ...principals, schoolController.getDashboard);
 router.get("/stages", ...schoolAdmins, schoolController.listStages);
@@ -42,6 +51,7 @@ router.patch("/classes/:id", ...schoolAdmins, schoolController.updateClass);
 router.get("/students", ...classroomStaff, schoolController.listStudents);
 router.post("/students", ...schoolAdmins, schoolController.createStudent);
 router.patch("/students/:id", ...schoolAdmins, schoolController.updateStudent);
+router.patch("/students/:id/uniform", authenticate, restrictTo("admin", "school_admin", "vice_principal", "accountant", "accounting_manager", "receptionist"), schoolController.updateStudentUniform);
 router.get("/guardians", ...schoolAdmins, schoolController.listGuardians);
 router.post("/guardians", ...schoolAdmins, schoolController.createGuardian);
 router.get("/subjects", ...academicStaff, schoolController.listSubjects);
@@ -60,6 +70,19 @@ router.post("/assignments", ...schoolAdmins, schoolController.createAssignment);
 // Clinic visits require nurse or school leadership access.
 router.get("/clinic", ...clinicStaff, clinic.getClinicData);
 router.post("/clinic/visits", ...clinicStaff, clinic.recordClinicVisit);
+
+// Sick leave certificates + register: nurse/leadership issue and cancel;
+// teachers/supervisors view the student register (staff leaves stay private).
+const sickLeaveViewers = [authenticate, restrictTo("admin", "school_admin", "vice_principal", "nurse", "teacher", "supervisor", "floor_supervisor")];
+router.get("/sick-leaves", ...sickLeaveViewers, sickLeave.getSickLeaves);
+router.post("/sick-leaves", ...clinicStaff, sickLeave.createSickLeave);
+router.patch("/sick-leaves/:id/cancel", ...clinicStaff, sickLeave.cancelSickLeave);
+// Attendance register per class/stage for one day (printable).
+router.get("/registers/attendance", ...sickLeaveViewers, studentAttendance.getAttendanceRegister);
+// Whole-school register: private to school administration / admin only.
+router.get("/registers/general", ...principals, generalRegister.getGeneralRegister);
+// Grades register: leadership all, teachers own class+subject, supervisors own classes.
+router.get("/registers/grades", authenticate, restrictTo("admin", "school_admin", "vice_principal", "teacher", "supervisor", "floor_supervisor"), generalRegister.getGradesRegister);
 
 // Schedules, examinations, grades, and student daily attendance.
 router.get("/timetable", ...academicStaff, academic.listTimetable);
@@ -98,6 +121,7 @@ router.get("/sap/status", ...financeStaff, sap.getSapStatus);
 router.post("/sap/test", ...financeStaff, sap.testSapConnection);
 router.post("/sap/export-transactions", ...financeStaff, sap.exportTransactionsToSap);
 router.get("/profile-photos/users/:id", authenticate, profilePhoto.getUserPhoto);
+router.get("/profile-photos/me", authenticate, profilePhoto.getOwnPhoto);
 router.put("/profile-photos/me", authenticate, profilePhoto.uploadOwnPhoto);
 router.get("/profile-photos/students/:id", authenticate, profilePhoto.getStudentPhoto);
 router.put("/profile-photos/students/:id", ...schoolAdmins, profilePhoto.uploadStudentPhoto);
@@ -112,6 +136,8 @@ router.get("/parent/children", authenticate, restrictTo("parent"), parent.getPar
 router.get("/parent/attendance", authenticate, restrictTo("parent"), parent.getParentAttendance);
 router.get("/parent/marks", authenticate, restrictTo("parent"), parent.getParentMarks);
 router.get("/parent/invoices", authenticate, restrictTo("parent"), parent.getParentInvoices);
+router.get("/parent/clinic-visits", authenticate, restrictTo("parent"), clinic.getParentClinicVisits);
+router.get("/parent/sick-leaves", authenticate, restrictTo("parent"), sickLeave.getParentSickLeaves);
 
 // Chat: available to all authenticated roles (staff, parents, students).
 router.get("/chat/users", authenticate, chat.listChatUsers);
@@ -128,6 +154,9 @@ router.use("/behavior", behaviorRouter);
 router.use("/documents", documentRouter);
 router.use("/audit-logs", auditLogRouter);
 router.use("/payments", paymentRouter);
+router.use("/tests", testRouter);
+router.use("/facilities", facilityRouter);
+router.use("/notifications", notificationRouter);
 
 export default router;
 

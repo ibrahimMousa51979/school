@@ -2,6 +2,12 @@ import { schoolPaymentModel } from "../../../models/school/schoolPayment.model.j
 import { schoolInvoiceModel } from "../../../models/school/schoolInvoice.model.js";
 import { schoolAuditLogModel } from "../../../models/school/schoolAuditLog.model.js";
 import { schoolGuardianModel } from "../../../models/school/schoolGuardian.model.js";
+import { schoolFinanceTransactionModel } from "../../../models/school/schoolFinanceTransaction.model.js";
+import { isSafeHttpUrl } from "../../utils/safeUrl.js";
+import { generateSchoolId } from "../../utils/schoolIds.js";
+
+const round2 = (value) => Number(Number(value).toFixed(2));
+const METHOD_TO_TRANSACTION = { online_card: "card", bank_transfer: "bank_transfer", pos_terminal: "card", cash: "cash" };
 
 const FINANCE_ROLES = ["admin", "school_admin", "vice_principal", "accountant", "accounting_manager"];
 async function canPayInvoice(req, invoice) {
@@ -9,12 +15,60 @@ async function canPayInvoice(req, invoice) {
   if (req.user.role !== "parent") return false;
   return Boolean(await schoolGuardianModel.exists({ user: req.user._id, students: invoice.student }));
 }
+// Atomically add a completed payment to its invoice. Returns the updated
+// invoice, or null when it would overpay (invoice already settled meanwhile).
 async function applyToInvoice(invoiceId, amount) {
-  const invoice = await schoolInvoiceModel.findById(invoiceId);
-  if (!invoice) return;
-  invoice.paidAmount = Number((invoice.paidAmount + amount).toFixed(2));
-  invoice.status = invoice.paidAmount >= invoice.amount ? "paid" : "part_paid";
-  await invoice.save();
+  const value = round2(amount);
+  return schoolInvoiceModel.findOneAndUpdate(
+    { _id: invoiceId, status: { $ne: "cancelled" }, $expr: { $lte: [{ $add: ["$paidAmount", value] }, { $add: ["$amount", 0.001] }] } },
+    [{
+      $set: {
+        paidAmount: { $round: [{ $add: ["$paidAmount", value] }, 2] },
+        status: { $cond: [{ $gte: [{ $add: ["$paidAmount", value] }, "$amount"] }, "paid", "part_paid"] },
+      },
+    }],
+    { new: true },
+  );
+}
+
+// Every completed payment must also appear in the finance ledger, otherwise
+// the dashboard income understates what was actually collected.
+async function postPaymentToLedger(payment, userId) {
+  const existing = await schoolFinanceTransactionModel.findOne({ payment: payment._id });
+  if (existing) return existing;
+  const invoice = await schoolInvoiceModel.findById(payment.invoice).select("invoiceNumber currency");
+  return schoolFinanceTransactionModel.create({
+    reference: await generateSchoolId("transaction", "accountant"),
+    kind: "income",
+    category: "Tuition payment",
+    description: `Payment for invoice ${invoice?.invoiceNumber || payment.invoice}`,
+    amount: round2(payment.amount),
+    currency: payment.currency || invoice?.currency || "AED",
+    date: payment.verifiedAt || new Date(),
+    student: payment.student,
+    invoice: payment.invoice,
+    payment: payment._id,
+    paymentMethod: METHOD_TO_TRANSACTION[payment.method] || "other",
+    createdBy: userId,
+  });
+}
+
+// Complete a pending payment exactly once: claim it, apply it to the invoice,
+// then post it to the ledger. Rolls the claim back if applying fails.
+async function completePayment(paymentId, userId, extra = {}) {
+  const payment = await schoolPaymentModel.findOneAndUpdate(
+    { _id: paymentId, status: "pending" },
+    { $set: { status: "completed", verifiedBy: userId, verifiedAt: new Date(), ...extra } },
+    { new: true },
+  );
+  if (!payment) return null;
+  const invoice = await applyToInvoice(payment.invoice, payment.amount);
+  if (!invoice) {
+    await schoolPaymentModel.findByIdAndUpdate(payment._id, { $set: { status: "failed", notes: "Invoice balance was already settled." } });
+    throw badRequest("This invoice has no outstanding balance for this payment.");
+  }
+  await postPaymentToLedger(payment, userId);
+  return payment;
 }
 
 function badRequest(message) {
@@ -47,26 +101,32 @@ async function logAudit(req, action, entity, entityId, changes = {}) {
 export const createPaymentIntent = async (req, res) => {
   try {
     const { invoiceId, amount, paymentMethod = "online_card", idempotencyKey } = req.body || {};
-    if (!invoiceId || !amount || Number(amount) <= 0) throw badRequest("Invoice and valid amount are required.");
+    if (!invoiceId || !Number.isFinite(Number(amount)) || round2(amount) <= 0) throw badRequest("Invoice and valid amount are required.");
+    if (!["online_card", "bank_transfer", "pos_terminal", "cash"].includes(paymentMethod)) throw badRequest("Invalid payment method.");
+    if (idempotencyKey) {
+      const existing = await schoolPaymentModel.findOne({ idempotencyKey, payer: req.user._id });
+      if (existing) return res.json({ message: "Payment already recorded.", payment: existing, clientSecret: null, requiresAction: false });
+    }
 
     const invoice = await schoolInvoiceModel.findById(invoiceId);
     if (!invoice) return res.status(404).json({ message: "Invoice not found." });
     if (!(await canPayInvoice(req, invoice))) return res.status(403).json({ message: "You cannot pay this invoice." });
     const outstanding = Number((invoice.amount - invoice.paidAmount).toFixed(2));
     if (invoice.status === "cancelled" || outstanding <= 0) throw badRequest("This invoice has no outstanding balance.");
-    if (Number(amount) > outstanding) throw badRequest("Amount cannot exceed the outstanding balance.");
-
-    const existingPending = await schoolPaymentModel.findOne({
-      invoice: invoiceId,
-      status: { $in: ["pending", "completed"] },
-    });
-    if (existingPending) throw badRequest("There is already a pending or completed payment for this invoice.");
+    if (round2(amount) > outstanding) throw badRequest("Amount cannot exceed the outstanding balance.");
+    // Pending payments reserve part of the balance; completed partial
+    // payments must not block paying the remainder.
+    const pending = await schoolPaymentModel.find({ invoice: invoiceId, status: "pending" }).select("amount");
+    const pendingTotal = round2(pending.reduce((sum, item) => sum + item.amount, 0));
+    if (round2(pendingTotal + round2(amount)) > outstanding) {
+      throw badRequest("Pending payments already cover the outstanding balance of this invoice.");
+    }
 
     const payment = await schoolPaymentModel.create({
       invoice: invoiceId,
       student: invoice.student,
       payer: req.user._id,
-      amount: Number(amount),
+      amount: round2(amount),
       currency: invoice.currency || "AED",
       method: paymentMethod,
       status: "pending",
@@ -93,23 +153,19 @@ export const createPaymentIntent = async (req, res) => {
 export const confirmPayment = async (req, res) => {
   try {
     const { paymentId, transactionReference, gatewayResponse } = req.body || {};
-    if (!paymentId || !transactionReference) throw badRequest("Payment ID and transaction reference are required.");
-
-    const payment = await schoolPaymentModel.findById(paymentId);
-    if (!payment) return res.status(404).json({ message: "Payment not found." });
+    if (!paymentId || !transactionReference || String(transactionReference).length > 200) throw badRequest("Payment ID and transaction reference are required.");
     if (!FINANCE_ROLES.includes(req.user.role)) return res.status(403).json({ message: "Only finance staff can confirm payments." });
-    if (payment.status !== "pending") throw badRequest("Payment is not in pending state.");
 
-    payment.status = "completed";
-    payment.transactionReference = transactionReference;
-    payment.gatewayResponse = gatewayResponse || {};
-    payment.verifiedBy = req.user._id;
-    payment.verifiedAt = new Date();
-    await payment.save();
-    await applyToInvoice(payment.invoice, payment.amount);
-
+    const payment = await completePayment(paymentId, req.user._id, {
+      transactionReference,
+      gatewayResponse: (gatewayResponse && typeof gatewayResponse === "object" && !Array.isArray(gatewayResponse)) ? gatewayResponse : {},
+    });
+    if (!payment) {
+      const existing = await schoolPaymentModel.findById(paymentId);
+      if (!existing) return res.status(404).json({ message: "Payment not found." });
+      throw badRequest("Payment is not in pending state.");
+    }
     await logAudit(req, "confirm", "Payment", payment._id, { status: "completed" });
-
     return res.json({ message: "Payment confirmed successfully.", payment });
   } catch (error) {
     return handleError(res, error, "Unable to confirm payment.");
@@ -119,18 +175,20 @@ export const confirmPayment = async (req, res) => {
 export const recordManualPayment = async (req, res) => {
   try {
     const { invoiceId, studentId, amount, method = "cash", transactionReference, notes } = req.body || {};
-    if (!invoiceId || !amount || Number(amount) <= 0) throw badRequest("Invoice and valid amount are required.");
+    if (!invoiceId || !Number.isFinite(Number(amount)) || round2(amount) <= 0) throw badRequest("Invoice and valid amount are required.");
     if (!["pos_terminal", "bank_transfer", "cash"].includes(method)) throw badRequest("Invalid payment method.");
 
     const invoice = await schoolInvoiceModel.findById(invoiceId);
     if (!invoice) return res.status(404).json({ message: "Invoice not found." });
-    if (Number(amount) > Number((invoice.amount - invoice.paidAmount).toFixed(2))) throw badRequest("Amount cannot exceed the outstanding balance.");
+    if (studentId && String(studentId) !== String(invoice.student)) throw badRequest("Student does not match this invoice.");
+    if (invoice.status === "cancelled") throw badRequest("This invoice is cancelled.");
+    if (round2(amount) > round2(invoice.amount - invoice.paidAmount)) throw badRequest("Amount cannot exceed the outstanding balance.");
 
     const payment = await schoolPaymentModel.create({
       invoice: invoiceId,
       student: invoice.student,
       payer: req.user._id,
-      amount: Number(amount),
+      amount: round2(amount),
       currency: invoice.currency || "AED",
       method,
       status: method === "bank_transfer" ? "pending" : "completed",
@@ -141,7 +199,14 @@ export const recordManualPayment = async (req, res) => {
 
     await logAudit(req, "create", "Payment", payment._id, payment.toObject());
 
-    if (method !== "bank_transfer") await applyToInvoice(invoiceId, payment.amount);
+    if (method !== "bank_transfer") {
+      const applied = await applyToInvoice(invoiceId, payment.amount);
+      if (!applied) {
+        await schoolPaymentModel.findByIdAndUpdate(payment._id, { $set: { status: "failed", notes: "Invoice balance was already settled." } });
+        throw badRequest("This invoice has no outstanding balance for this payment.");
+      }
+      await postPaymentToLedger(payment, req.user._id);
+    }
 
     return res.status(201).json({ message: "Payment recorded.", payment });
   } catch (error) {
@@ -153,7 +218,7 @@ export const uploadPaymentProof = async (req, res) => {
   try {
     const { id } = req.params;
     const { proofUrl } = req.body || {};
-    if (!proofUrl) throw badRequest("Proof URL is required.");
+    if (!proofUrl || !isSafeHttpUrl(proofUrl)) throw badRequest("Proof URL must be a valid http(s) URL.");
 
     const payment = await schoolPaymentModel.findById(id);
     if (!payment) return res.status(404).json({ message: "Payment not found." });
@@ -178,21 +243,24 @@ export const verifyPayment = async (req, res) => {
     const { status = "completed", notes } = req.body || {};
     if (!["completed", "failed", "cancelled"].includes(status)) throw badRequest("Invalid status.");
 
-    const payment = await schoolPaymentModel.findById(id);
-    if (!payment) return res.status(404).json({ message: "Payment not found." });
-    if (payment.method !== "bank_transfer") throw badRequest("Only bank transfer payments require verification.");
-    if (payment.status === "completed") throw badRequest("Payment is already completed.");
+    const existing = await schoolPaymentModel.findById(id);
+    if (!existing) return res.status(404).json({ message: "Payment not found." });
+    if (existing.method !== "bank_transfer") throw badRequest("Only bank transfer payments require verification.");
+    if (existing.status !== "pending") throw badRequest("Payment is not in pending state.");
 
-    payment.status = status;
-    payment.verifiedBy = req.user._id;
-    payment.verifiedAt = new Date();
-    if (notes) payment.notes = notes;
-    await payment.save();
-
+    let payment;
+    if (status === "completed") {
+      payment = await completePayment(id, req.user._id, notes ? { notes } : {});
+      if (!payment) throw badRequest("Payment is not in pending state.");
+    } else {
+      payment = await schoolPaymentModel.findOneAndUpdate(
+        { _id: id, status: "pending" },
+        { $set: { status, verifiedBy: req.user._id, verifiedAt: new Date(), ...(notes ? { notes } : {}) } },
+        { new: true },
+      );
+      if (!payment) throw badRequest("Payment is not in pending state.");
+    }
     await logAudit(req, "verify", "Payment", payment._id, { status, notes });
-
-    if (status === "completed") await applyToInvoice(payment.invoice, payment.amount);
-
     return res.json({ message: `Payment ${status}.`, payment });
   } catch (error) {
     return handleError(res, error, "Unable to verify payment.");

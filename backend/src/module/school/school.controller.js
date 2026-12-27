@@ -14,6 +14,7 @@ import { schoolBusModel } from "../../../models/school/schoolBus.model.js";
 import { schoolBusRouteModel } from "../../../models/school/schoolBusRoute.model.js";
 import { studentTransportModel } from "../../../models/school/studentTransport.model.js";
 import { schoolVisitorModel } from "../../../models/school/schoolVisitor.model.js";
+import { feesSummaryByStudent } from "../../utils/studentFees.js";
 
 function badRequest(message) {
   const error = new Error(message);
@@ -148,6 +149,30 @@ export const updateClass = async (req, res) => {
   }
 };
 
+function cleanUniform(value) {
+  if (!value || typeof value !== "object") return undefined;
+  const received = value.received === true || value.received === "true";
+  const receivedAt = received ? (value.receivedAt ? new Date(value.receivedAt) : new Date()) : null;
+  if (receivedAt && !Number.isFinite(receivedAt.getTime())) throw badRequest("Enter a valid uniform received date.");
+  return { received, receivedAt, size: String(value.size || "").trim(), notes: String(value.notes || "").trim() };
+}
+
+export const updateStudentUniform = async (req, res) => {
+  try {
+    if (!validId(req.params.id)) throw badRequest("Invalid student ID.");
+    const student = await schoolStudentModel.findById(req.params.id);
+    if (!student) return res.status(404).json({ message: "Student not found." });
+    const uniform = cleanUniform(req.body || {});
+    if (!uniform) throw badRequest("Uniform details are required.");
+    if (!uniform.size && student.uniform?.size) uniform.size = student.uniform.size;
+    student.uniform = uniform;
+    await student.save();
+    return res.json({ message: uniform.received ? "Uniform marked as received." : "Uniform marked as not received.", student });
+  } catch (error) {
+    return handleError(res, error, "Unable to update uniform status.");
+  }
+};
+
 export const listStudents = async (req, res) => {
   try {
     const filter = {};
@@ -164,7 +189,12 @@ export const listStudents = async (req, res) => {
       const escaped = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [{ admissionNumber: new RegExp(escaped, "i") }, { firstName: new RegExp(escaped, "i") }, { lastName: new RegExp(escaped, "i") }];
     }
-    const students = await schoolStudentModel.find(filter).select("admissionNumber firstName lastName stage classroom academicYear status enrolledAt").populate("stage", "name code").populate("classroom", "name section academicYear").sort({ lastName: 1, firstName: 1 }).limit(1000);
+    const students = await schoolStudentModel.find(filter).select("admissionNumber firstName lastName stage classroom academicYear status enrolledAt uniform").populate("stage", "name code").populate("classroom", "name section academicYear").sort({ lastName: 1, firstName: 1 }).limit(1000).lean();
+    // Fees are financial data: only leadership/accounting see the summary.
+    if (["admin", "school_admin", "vice_principal", "accountant", "accounting_manager"].includes(req.user.role)) {
+      const fees = await feesSummaryByStudent(students.map((s) => s._id));
+      for (const student of students) Object.assign(student, fees.get(String(student._id)));
+    }
     return res.json({ count: students.length, students });
   } catch (error) {
     return handleError(res, error, "Unable to list students.");
@@ -173,7 +203,7 @@ export const listStudents = async (req, res) => {
 
 export const createStudent = async (req, res) => {
   try {
-    const { admissionNumber: submittedAdmissionNumber, firstName, middleName, lastName, dateOfBirth, gender, classroom, guardians = [], medicalNotes, address } = req.body || {};
+    const { admissionNumber: submittedAdmissionNumber, firstName, middleName, lastName, dateOfBirth, gender, classroom, guardians = [], medicalNotes, address, uniform } = req.body || {};
     if (!firstName || !lastName || !dateOfBirth || !validId(classroom)) throw badRequest("First and last name, date of birth, and class are required.");
     const dob = new Date(dateOfBirth);
     if (!Number.isFinite(dob.getTime()) || dob >= new Date()) throw badRequest("Enter a valid date of birth in the past.");
@@ -189,7 +219,7 @@ export const createStudent = async (req, res) => {
     const student = await schoolStudentModel.create({
       admissionNumber, firstName, middleName, lastName, dateOfBirth: dob, gender,
       stage: classRecord.stage, classroom, academicYear: classRecord.academicYear,
-      guardians: guardianIds, medicalNotes, address,
+      guardians: guardianIds, medicalNotes, address, uniform: cleanUniform(uniform),
     });
     if (guardianIds.length) await schoolGuardianModel.updateMany({ _id: { $in: guardianIds } }, { $addToSet: { students: student._id } });
     await student.populate("stage", "name code");
@@ -207,6 +237,7 @@ export const updateStudent = async (req, res) => {
     if (!student) return res.status(404).json({ message: "Student not found." });
     const allowed = ["firstName", "middleName", "lastName", "dateOfBirth", "gender", "status", "medicalNotes", "address"];
     for (const field of allowed) if (req.body?.[field] !== undefined) student[field] = req.body[field];
+    if (req.body?.uniform !== undefined) student.uniform = cleanUniform(req.body.uniform);
     if (req.body?.classroom !== undefined) {
       if (!validId(req.body.classroom)) throw badRequest("Invalid class ID.");
       const classroom = await schoolClassModel.findById(req.body.classroom);

@@ -12,6 +12,12 @@ const schoolStudentSchema = new mongoose.Schema({
   academicYear: { type: String, required: true, trim: true },
   guardians: [{ type: mongoose.Schema.Types.ObjectId, ref: "SchoolGuardian" }],
   status: { type: String, enum: ["active", "withdrawn", "graduated", "transferred"], default: "active" },
+  uniform: {
+    received: { type: Boolean, default: false },
+    receivedAt: { type: Date, default: null },
+    size: { type: String, trim: true, default: "" },
+    notes: { type: String, trim: true, default: "" },
+  },
   medicalNotes: { type: String, trim: true, default: "" },
   address: { type: String, trim: true, default: "" },
   enrolledAt: { type: Date, default: Date.now },

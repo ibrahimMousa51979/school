@@ -3,6 +3,8 @@ import { schoolChatRoomModel } from "../../../models/school/schoolChatRoom.model
 import { schoolChatMessageModel } from "../../../models/school/schoolChatMessage.model.js";
 import { schoolStudentModel } from "../../../models/school/schoolStudent.model.js";
 import { schoolGuardianModel } from "../../../models/school/schoolGuardian.model.js";
+import mongoose from "mongoose";
+import { isSafeHttpUrl } from "../../utils/safeUrl.js";
 import { schoolClassModel } from "../../../models/school/schoolClass.model.js";
 
 function badRequest(message) {
@@ -102,11 +104,22 @@ export const createChatRoom = async (req, res) => {
   try {
     const { name, type = "direct", memberIds = [], classroom, stage } = req.body || {};
     const me = req.user._id;
+    if (!["direct", "group", "class", "stage"].includes(type)) throw badRequest("Invalid room type.");
+    if (!Array.isArray(memberIds) || memberIds.length > 60) throw badRequest("Too many members.");
+    if (memberIds.some((id) => !mongoose.Types.ObjectId.isValid(String(id)))) throw badRequest("Invalid member ID.");
+    if ((classroom && !mongoose.Types.ObjectId.isValid(String(classroom))) || (stage && !mongoose.Types.ObjectId.isValid(String(stage)))) throw badRequest("Invalid class or stage.");
+    if (String(name || "").length > 120) throw badRequest("Room name is too long.");
 
     const allMemberIds = [...new Set([String(me), ...memberIds.map(String)])];
 
     const members = await userModel.find({ _id: { $in: allMemberIds } }).select("_id role");
     if (members.length !== allMemberIds.length) throw badRequest("One or more members not found.");
+    // Parents/students may only open chats with school staff, never harvest
+    // other parents/students; nobody may add a student account directly.
+    const STAFF = ["admin","school_admin","vice_principal","teacher","supervisor","floor_supervisor","transport_manager","bus_supervisor","driver","accountant","accounting_manager","receptionist","security","cleaner","nurse"];
+    const others = members.filter((m) => String(m._id) !== String(me));
+    if (others.some((m) => m.role === "student")) throw badRequest("Student accounts cannot be added to chat rooms.");
+    if (!STAFF.includes(req.user.role) && others.some((m) => !STAFF.includes(m.role))) throw badRequest("You can only chat with school staff.");
 
     if (type === "direct" && allMemberIds.length === 2) {
       const existing = await schoolChatRoomModel.findOne({
@@ -173,6 +186,10 @@ export const sendMessage = async (req, res) => {
     if (!room.members.includes(req.user._id)) return res.status(403).json({ message: "You are not a member of this room." });
 
     if (!content && messageType === "text") throw badRequest("Message content is required.");
+    if (!["text", "image", "file", "system"].includes(messageType)) throw badRequest("Invalid message type.");
+    if (String(content || "").length > 4000) throw badRequest("Message is too long.");
+    if (attachmentUrl && !isSafeHttpUrl(attachmentUrl)) throw badRequest("Attachment link must be a valid http(s) URL.");
+    if (String(attachmentName || "").length > 200) throw badRequest("Attachment name is too long.");
 
     const message = await schoolChatMessageModel.create({
       room: roomId,

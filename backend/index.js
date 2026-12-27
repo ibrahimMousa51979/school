@@ -17,6 +17,8 @@ if (process.env.NODE_ENV === "production" && (!process.env.JWT_SECRET || process
   process.exit(1);
 }
 const app = express();
+app.disable("x-powered-by");
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
 const port = Number(process.env.PORT) || 3100;
 
 // General API rate limiter: 1000 requests per 15 minutes per IP
@@ -80,10 +82,26 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors({ origin: process.env.FRONTEND_URL?.split(",") || ["http://localhost:5174"] }));
+const configuredOrigins=(process.env.FRONTEND_URL||"").split(",").map(s=>s.trim()).filter(Boolean);
+app.use(cors({ origin(origin,callback){
+  if(!origin) return callback(null,true);
+  if(configuredOrigins.includes(origin)) return callback(null,true);
+  // Local development: localhost / 127.0.0.1 / LAN address on any port,
+  // so opening the frontend via network IP does not cause "Network Error".
+  try{const u=new URL(origin);const h=u.hostname;
+    if(h==="localhost"||h==="127.0.0.1") return callback(null,true);
+    if(process.env.NODE_ENV==="production") return callback(new Error("Origin not allowed by CORS"));
+    if(/^192\.168\.\d+\.\d+$/.test(h)||/^10\.\d+\.\d+\.\d+$/.test(h)||/^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(h)) return callback(null,true);
+  }catch{}
+  return callback(new Error("Origin not allowed by CORS"));
+}}));
 app.use(express.json({ limit: "2mb" }));
+// Block NoSQL operator / prototype-pollution keys in any client input.
+const hasUnsafeKey=(v,d=0)=>{ if(!v||typeof v!=="object"||d>8) return d>8; return Object.entries(v).some(([k,val])=>k.startsWith("$")||k.includes(".")||k==="__proto__"||k==="constructor"||k==="prototype"||hasUnsafeKey(val,d+1)); };
+app.use((req,res,next)=>{ if(hasUnsafeKey(req.body)||hasUnsafeKey(req.query)||hasUnsafeKey(req.params)) return res.status(400).json({message:"Invalid request data."}); next(); });
 app.use("/auth", authLimiter);
 app.use("/school", apiLimiter);
+app.use("/site", apiLimiter);
 app.get("/", (_req, res) => res.json({ name: "Al Rawda School API", status: "running" }));
 app.use("/auth", authRouter);
 app.use("/school", schoolRouter);

@@ -1,6 +1,7 @@
 import { schoolDocumentModel } from "../../../models/school/schoolDocument.model.js";
 import { schoolAuditLogModel } from "../../../models/school/schoolAuditLog.model.js";
 import { schoolGuardianModel } from "../../../models/school/schoolGuardian.model.js";
+import { isSafeHttpUrl } from "../../utils/safeUrl.js";
 import { audienceFilter, canSeeAudience, LEADER_ROLES } from "../../utils/audience.js";
 
 function badRequest(message) {
@@ -71,7 +72,7 @@ export const createDocument = async (req, res) => {
     } = req.body || {};
 
     if (!title || !fileUrl || !fileName) throw badRequest("Title, file URL, and file name are required.");
-    if (!/^https?:\/\//i.test(String(fileUrl))) throw badRequest("File URL must start with http:// or https://.");
+    if (!isSafeHttpUrl(fileUrl)) throw badRequest("File URL must be a valid http(s) URL.");
     if (Number(fileSize) < 0) throw badRequest("File size cannot be negative.");
 
     const document = await schoolDocumentModel.create({

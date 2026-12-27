@@ -5,6 +5,7 @@ import { schoolStudentModel } from "../../../models/school/schoolStudent.model.j
 import { schoolExamModel } from "../../../models/school/schoolExam.model.js";
 import { schoolMarkModel } from "../../../models/school/schoolMark.model.js";
 import { schoolInvoiceModel } from "../../../models/school/schoolInvoice.model.js";
+import { feesSummaryByStudent } from "../../utils/studentFees.js";
 
 async function getLinkedStudentIds(userId) {
   const guardian = await schoolGuardianModel.findOne({ user: userId }).select("students");
@@ -14,9 +15,12 @@ async function getLinkedStudentIds(userId) {
 export const getParentChildren = async (req, res) => {
   const studentIds = await getLinkedStudentIds(req.user._id);
   const students = await schoolStudentModel.find({ _id: { $in: studentIds } })
+    .select("admissionNumber firstName middleName lastName stage classroom academicYear status uniform")
     .populate("stage", "name")
     .populate("classroom", "name section academicYear")
-    .sort({ lastName: 1, firstName: 1 });
+    .sort({ lastName: 1, firstName: 1 }).lean();
+  const fees = await feesSummaryByStudent(students.map((s) => s._id));
+  for (const student of students) Object.assign(student, fees.get(String(student._id)));
   return res.json({ students });
 };
 
