@@ -3,7 +3,7 @@ import {
   Landmark, IdCard, BookOpen, NotebookPen, Clock, PencilRuler, Trophy,
   CalendarCheck, Bus, Calculator, CreditCard, PlugZap, BellRing, ListChecks,
   CalendarDays, HeartHandshake, FolderOpen, ScrollText, ShieldCheck, Cross,
-  MessagesSquare, Warehouse, BookOpenCheck, Newspaper,
+  MessagesSquare, Warehouse, GraduationCap, NotebookPen as NotebookPenIcon, Library, MessageSquareWarning, Award, ClipboardList, HandCoins, Package, Wrench, Sparkles, CalendarClock, Gamepad2, BarChart3, DatabaseBackup, BookOpenCheck, Newspaper,
 } from "lucide-react";
 
 // Every school section has its own icon (logo) and its own colour.
@@ -39,6 +39,20 @@ export const sectionThemes = {
   chat:          { Icon: MessagesSquare,  color: "#0284c7", soft: "#e0f2fe" },
   facilities:    { Icon: Warehouse,       color: "#0e7490", soft: "#cffafe" },
   registers:     { Icon: BookOpenCheck,   color: "#15803d", soft: "#dcfce7" },
+  courses:       { Icon: GraduationCap, color: "#0f766e", soft: "#ccfbf1" },
+  homework:      { Icon: NotebookPenIcon, color: "#4f46e5", soft: "#e0e7ff" },
+  library:       { Icon: Library,       color: "#92400e", soft: "#fef3c7" },
+  "parent-requests": { Icon: MessageSquareWarning, color: "#db2777", soft: "#fce7f3" },
+  certificates:  { Icon: Award,         color: "#ca8a04", soft: "#fef9c3" },
+  "online-exams": { Icon: ClipboardList, color: "#be123c", soft: "#ffe4e6" },
+  payroll:       { Icon: HandCoins,     color: "#166534", soft: "#dcfce7" },
+  inventory:     { Icon: Package,       color: "#0e7490", soft: "#cffafe" },
+  "maintenance-requests": { Icon: Wrench, color: "#ea580c", soft: "#ffedd5" },
+  "behavior-points": { Icon: Sparkles, color: "#f43f5e", soft: "#ffe4e6" },
+  meetings:      { Icon: CalendarClock, color: "#0284c7", soft: "#e0f2fe" },
+  games:         { Icon: Gamepad2,      color: "#7c3aed", soft: "#ede9fe" },
+  reports:       { Icon: BarChart3,     color: "#176b49", soft: "#e7f4ec" },
+  backup:        { Icon: DatabaseBackup, color: "#334155", soft: "#e2e8f0" },
   posts:         { Icon: Newspaper,       color: "#0369a1", soft: "#e0f2fe" },
 };
 

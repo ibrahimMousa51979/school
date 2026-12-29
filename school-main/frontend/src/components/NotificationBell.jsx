@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, BellRing, CalendarDays, CreditCard, ListChecks, Megaphone } from "lucide-react";
+import { Bell, BellRing, CalendarDays, CreditCard, GraduationCap, ListChecks, Megaphone } from "lucide-react";
 import api from "../api/axiosClient.js";
 
-const typeIcons = { announcement: Megaphone, test: ListChecks, payment: CreditCard, calendar: CalendarDays, general: Bell };
-const typeColors = { announcement: "#c026d3", test: "#5b21b6", payment: "#0d9488", calendar: "#e11d48", general: "#176b49" };
+const typeIcons = { announcement: Megaphone, test: ListChecks, course: GraduationCap, payment: CreditCard, calendar: CalendarDays, general: Bell };
+const typeColors = { announcement: "#c026d3", test: "#5b21b6", course: "#0f766e", payment: "#0d9488", calendar: "#e11d48", general: "#176b49" };
 
 export default function NotificationBell({ language }) {
   const ar = language === "ar";

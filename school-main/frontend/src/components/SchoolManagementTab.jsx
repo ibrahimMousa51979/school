@@ -10,6 +10,8 @@ import Announcements from "./Announcements";
 import SchoolPosts from "./SchoolPosts";
 import { todayLocal, academicYearFor, currentTermLabel } from "../utils/dates.js";
 import SchoolTests from "./SchoolTests";
+import SchoolCourses from "./SchoolCourses";
+import SchoolFeatures from "./SchoolFeatures";
 import AcademicCalendar from "./AcademicCalendar";
 import BehaviorTracker from "./BehaviorTracker";
 import DocumentManager from "./DocumentManager";
@@ -28,9 +30,14 @@ const panelNames = [
   ["timetable", "Timetable", "الجدول الدراسي"], ["exams", "Exams", "الامتحانات"], ["marks", "Marks", "الدرجات"],
   ["attendance", "Student Attendance", "حضور الطلاب"], ["transport", "Buses & Routes", "الحافلات والمسارات"],
   ["finance", "Accounting", "المحاسبة"], ["payments", "Payments", "المدفوعات"], ["sap", "SAP Integration", "تكامل SAP"],
-  ["announcements", "Announcements", "الإعلانات"], ["posts", "School Posts", "منشورات المدرسة"], ["tests", "Tests (Google Forms)", "الاختبارات"], ["calendar", "Academic Calendar", "التقويم الأكاديمي"], ["behavior", "Behavior Tracker", "متابعة السلوك"],
+  ["announcements", "Announcements", "الإعلانات"], ["posts", "School Posts", "منشورات المدرسة"], ["tests", "Tests (Google Forms)", "الاختبارات"], ["courses", "Courses", "الكورسات"], ["calendar", "Academic Calendar", "التقويم الأكاديمي"], ["behavior", "Behavior Tracker", "متابعة السلوك"],
   ["documents", "Documents", "المستندات"], ["audit-log", "Audit Log", "سجل التدقيق"], ["visitors", "Visitors & Security", "الزوار والأمن"], ["nursing", "School Nursing", "التمريض المدرسي"],
   ["facilities", "Facilities & Equipment", "المرافق والمعدات"], ["registers", "School Registers", "سجلات المدرسة"], ["chat", "School Chat", "محادثة المدرسة"],
+  ["homework", "Homework", "الواجبات"], ["library", "Library", "المكتبة"], ["parent-requests", "Parent Requests", "طلبات أولياء الأمور"],
+  ["certificates", "Certificates", "الشهادات"], ["online-exams", "Online Exams & Question Bank", "الامتحانات الأونلاين وبنك الأسئلة"],
+  ["payroll", "Payroll", "المرتبات"], ["inventory", "Inventory", "المخزون"], ["maintenance-requests", "Maintenance Requests", "طلبات الصيانة"],
+  ["behavior-points", "Behavior Points", "نقاط السلوك"], ["meetings", "Meetings", "الاجتماعات"], ["games", "Games & Points", "الألعاب والنقاط"],
+  ["reports", "Reports", "التقارير"], ["backup", "Backup Export", "النسخة الاحتياطية"],
 ];
 
 // Display-only labels for enum/status values; the values sent to the API are unchanged.
@@ -237,6 +244,12 @@ export default function SchoolManagementTab({ user }) {
     if (id === "announcements") return true;
     if (id === "posts") return true;
     if (id === "tests") return true;
+    if (id === "courses") return true;
+    if (["homework", "library", "certificates", "online-exams", "behavior-points", "meetings", "games", "parent-requests", "maintenance-requests"].includes(id)) return true;
+    if (id === "payroll") return ["admin", "school_admin", "vice_principal", "accountant", "accounting_manager"].includes(role);
+    if (id === "inventory") return role !== "parent" && role !== "student";
+    if (id === "reports") return ["admin", "school_admin", "vice_principal", "accountant", "accounting_manager", "supervisor", "teacher"].includes(role);
+    if (id === "backup") return ["admin", "school_admin", "vice_principal"].includes(role);
     if (id === "calendar") return true;
     if (id === "behavior") return ["admin", "school_admin", "vice_principal", "teacher", "supervisor", "floor_supervisor", "parent"].includes(role);
     if (id === "documents") return true;
@@ -397,6 +410,8 @@ export default function SchoolManagementTab({ user }) {
       {panel === "announcements" && <Announcements currentUser={user} />}
       {panel === "posts" && <SchoolPosts currentUser={user} />}
       {panel === "tests" && <SchoolTests currentUser={user} />}
+      {panel === "courses" && <SchoolCourses currentUser={user} />}
+      {["homework", "library", "parent-requests", "certificates", "online-exams", "payroll", "inventory", "maintenance-requests", "behavior-points", "meetings", "games", "reports", "backup"].includes(panel) && <SchoolFeatures kind={panel} currentUser={user} />}
       {panel === "calendar" && <AcademicCalendar currentUser={user} />}
       {panel === "behavior" && <BehaviorTracker currentUser={user} />}
       {panel === "documents" && <DocumentManager currentUser={user} />}

@@ -2,6 +2,7 @@ import { schoolStudentModel } from "../../../models/school/schoolStudent.model.j
 import { schoolGuardianModel } from "../../../models/school/schoolGuardian.model.js";
 import { schoolAnnouncementModel } from "../../../models/school/schoolAnnouncement.model.js";
 import { schoolTestModel } from "../../../models/school/schoolTest.model.js";
+import { schoolCourseModel } from "../../../models/school/schoolCourse.model.js";
 import { schoolFacilityItemModel } from "../../../models/school/schoolFacilityItem.model.js";
 import { schoolSubjectModel } from "../../../models/school/schoolSubject.model.js";
 import { schoolClassModel } from "../../../models/school/schoolClass.model.js";
@@ -25,17 +26,22 @@ const SECTION_CATALOG = [
   ["exams", "Exams", "الامتحانات"], ["marks", "Marks", "الدرجات"], ["attendance", "Student Attendance", "حضور الطلاب"],
   ["transport", "Buses & Routes", "الحافلات والمسارات"], ["finance", "Accounting", "المحاسبة"],
   ["payments", "Payments", "المدفوعات"], ["sap", "SAP Integration", "تكامل SAP"],
-  ["announcements", "Announcements", "الإعلانات"], ["tests", "Tests (Google Forms)", "الاختبارات"],
+  ["announcements", "Announcements", "الإعلانات"], ["tests", "Tests (Google Forms)", "الاختبارات"], ["courses", "Courses", "الكورسات"],
   ["calendar", "Academic Calendar", "التقويم الأكاديمي"], ["behavior", "Behavior Tracker", "متابعة السلوك"],
   ["documents", "Documents", "المستندات"], ["audit-log", "Audit Log", "سجل التدقيق"],
   ["visitors", "Visitors & Security", "الزوار والأمن"], ["nursing", "School Nursing", "التمريض المدرسي"],
   ["facilities", "Facilities & Equipment", "المرافق والمعدات"], ["chat", "School Chat", "محادثة المدرسة"],
+  ["homework", "Homework", "الواجبات"], ["library", "Library", "المكتبة"], ["parent-requests", "Parent Requests", "طلبات أولياء الأمور"],
+  ["certificates", "Certificates", "الشهادات"], ["online-exams", "Online Exams", "الامتحانات الأونلاين"],
+  ["payroll", "Payroll", "المرتبات"], ["inventory", "Inventory", "المخزون"], ["maintenance-requests", "Maintenance Requests", "طلبات الصيانة"],
+  ["behavior-points", "Behavior Points", "نقاط السلوك"], ["meetings", "Meetings", "الاجتماعات"], ["games", "Games & Points", "الألعاب والنقاط"],
+  ["reports", "Reports", "التقارير"], ["backup", "Backup Export", "النسخة الاحتياطية"],
 ];
 
 function visibleSections(role) {
   const leaders = LEADER_ROLES;
   return SECTION_CATALOG.filter(([id]) => {
-    if (role === "parent") return ["announcements", "tests", "payments", "chat"].includes(id);
+    if (role === "parent") return ["announcements", "tests", "courses", "homework", "library", "parent-requests", "certificates", "online-exams", "meetings", "games", "behavior-points", "payments", "chat"].includes(id);
     if (role === "nurse") return id === "nursing";
     if (id === "nursing") return leaders.includes(role);
     if (id === "admins") return role === "admin";
@@ -46,6 +52,10 @@ function visibleSections(role) {
     if (["finance", "sap", "payments", "audit-log"].includes(id)) return [...leaders, "accountant", "accounting_manager"].includes(role);
     if (id === "visitors") return [...leaders, "receptionist", "security"].includes(role);
     if (id === "behavior") return [...leaders, "teacher", "supervisor", "floor_supervisor"].includes(role);
+    if (id === "payroll") return [...leaders, "accountant", "accounting_manager"].includes(role);
+    if (id === "inventory") return role !== "student";
+    if (id === "reports") return [...leaders, "accountant", "accounting_manager", "supervisor", "teacher"].includes(role);
+    if (id === "backup") return leaders.includes(role);
     return true;
   });
 }
@@ -125,6 +135,29 @@ export const globalSearch = async (req, res) => {
     tests.forEach((t) => push("test", "tests", t.title, (t.description || "").slice(0, 80)));
   })());
 
+  jobs.push((async () => {
+    const filter = { $or: [{ title: pattern }, { description: pattern }, { "lessons.title": pattern }] };
+    if (!leaders) {
+      filter.$and = [{ $or: [{ isPublished: true }, ...(role === "teacher" ? [{ author: req.user._id || req.user.id }] : [])] }];
+    }
+    if (["parent", "student"].includes(role)) {
+      let students = [];
+      if (role === "parent") {
+        const guardian = await schoolGuardianModel.findOne({ user: req.user._id || req.user.id }).select("students").lean();
+        students = await schoolStudentModel.find({ _id: { $in: guardian?.students || [] } }).select("stage classroom").lean();
+      } else if (req.user.studentId) {
+        students = await schoolStudentModel.find({ _id: req.user.studentId }).select("stage classroom").lean();
+      }
+      const stageIds = students.map((x) => x.stage).filter(Boolean);
+      const classroomIds = students.map((x) => x.classroom).filter(Boolean);
+      filter.$and = [...(filter.$and || []),
+        { $or: [{ stage: null }, { stage: { $in: stageIds } }] },
+        { $or: [{ classroom: null }, { classroom: { $in: classroomIds } }] }];
+    }
+    const courses = await schoolCourseModel.find(filter).select("title description").sort({ createdAt: -1 }).limit(LIMIT).lean();
+    courses.forEach((c) => push("course", "courses", c.title, (c.description || "").slice(0, 80)));
+  })());
+
   if (role !== "parent") {
     jobs.push((async () => {
       const items = await schoolFacilityItemModel.find({ $or: [{ name: pattern }, { location: pattern }, { responsible: pattern }, { notes: pattern }] })
@@ -134,7 +167,7 @@ export const globalSearch = async (req, res) => {
   }
 
   await Promise.allSettled(jobs);
-  const order = { section: 0, student: 1, staff: 2, guardian: 3, announcement: 4, test: 5, equipment: 6, stage: 7, class: 8, subject: 9 };
+  const order = { section: 0, student: 1, staff: 2, guardian: 3, announcement: 4, test: 5, course: 6, equipment: 7, stage: 7, class: 8, subject: 9 };
   results.sort((a, b) => (order[a.type] ?? 99) - (order[b.type] ?? 99));
   return res.json({ query: q, results: results.slice(0, 30) });
 };

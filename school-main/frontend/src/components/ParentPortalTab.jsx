@@ -4,6 +4,8 @@ import SchoolBrandBanner from "./SchoolBrandBanner";
 import ProfilePhoto from "./ProfilePhoto";
 import PaymentTab from "./PaymentTab.jsx";
 import SchoolTests from "./SchoolTests.jsx";
+import SchoolCourses from "./SchoolCourses.jsx";
+import SchoolFeatures from "./SchoolFeatures.jsx";
 import Announcements from "./Announcements.jsx";
 import SchoolPosts from "./SchoolPosts.jsx";
 import { sectionTheme, sectionStyle } from "../utils/sectionTheme.js";
@@ -44,7 +46,7 @@ export default function ParentPortalTab() {
   useEffect(() => {
     const onOpenPanel = (event) => {
       const id = event.detail;
-      setActivePanel(["tests", "payments", "announcements", "posts"].includes(id) ? id : "overview");
+      setActivePanel(["tests", "courses", "homework", "library", "parent-requests", "certificates", "online-exams", "meetings", "games", "behavior-points", "payments", "announcements", "posts"].includes(id) ? id : "overview");
     };
     window.addEventListener("school:open-panel", onOpenPanel);
     return () => window.removeEventListener("school:open-panel", onOpenPanel);
@@ -79,14 +81,18 @@ export default function ParentPortalTab() {
   return <section className="space-y-6">
     <SchoolBrandBanner />
     <header><h2>{lang === "ar" ? "بوابة ولي الأمر" : "Parent Portal"}</h2><p>{lang === "ar" ? "الطلاب المرتبطون، والحضور، ودرجات الامتحانات، وفواتير الرسوم المدرسية، والدفع عبر الإنترنت." : "Linked students, attendance, exam marks, school fee invoices, and online payment."}</p></header>
-    <nav style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+    <nav style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
       <button type="button" onClick={() => setActivePanel("overview")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "overview" ? "#176b49" : "#fff", color: activePanel === "overview" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "نظرة عامة" : "Overview"}</button>
       <button type="button" onClick={() => setActivePanel("payments")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "payments" ? "#176b49" : "#fff", color: activePanel === "payments" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الدفع عبر الإنترنت" : "Online Payment"}</button>
       <button type="button" onClick={() => setActivePanel("tests")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "tests" ? "#176b49" : "#fff", color: activePanel === "tests" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الاختبارات" : "Tests"}</button>
+      <button type="button" onClick={() => setActivePanel("courses")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "courses" ? "#176b49" : "#fff", color: activePanel === "courses" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الكورسات" : "Courses"}</button>
       <button type="button" onClick={() => setActivePanel("announcements")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "announcements" ? "#176b49" : "#fff", color: activePanel === "announcements" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "الإعلانات" : "Announcements"}</button>
+      {[["homework", "الواجبات", "Homework"], ["library", "المكتبة", "Library"], ["parent-requests", "طلباتي", "My Requests"], ["certificates", "الشهادات", "Certificates"], ["online-exams", "الامتحانات الأونلاين", "Online Exams"], ["meetings", "الاجتماعات", "Meetings"], ["games", "الألعاب والنقاط", "Games & Points"], ["behavior-points", "نقاط السلوك", "Behavior Points"]].map(([id, labelAr, labelEn]) => (
+        <button key={id} type="button" onClick={() => setActivePanel(id)} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === id ? "#176b49" : "#fff", color: activePanel === id ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? labelAr : labelEn}</button>
+      ))}
       <button type="button" onClick={() => setActivePanel("posts")} style={{ padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 6, background: activePanel === "posts" ? "#176b49" : "#fff", color: activePanel === "posts" ? "#fff" : "#17364b", cursor: "pointer" }}>{lang === "ar" ? "منشورات المدرسة" : "School Posts"}</button>
     </nav>
-    {activePanel === "payments" ? <PaymentTab currentUser={currentUser} /> : activePanel === "tests" ? <SchoolTests currentUser={currentUser} /> : activePanel === "announcements" ? <Announcements currentUser={currentUser} /> : activePanel === "posts" ? <SchoolPosts currentUser={currentUser} /> : (
+    {activePanel === "payments" ? <PaymentTab currentUser={currentUser} /> : activePanel === "tests" ? <SchoolTests currentUser={currentUser} /> : activePanel === "courses" ? <SchoolCourses currentUser={currentUser} /> : ["homework", "library", "parent-requests", "certificates", "online-exams", "meetings", "games", "behavior-points"].includes(activePanel) ? <SchoolFeatures kind={activePanel} currentUser={currentUser} /> : activePanel === "announcements" ? <Announcements currentUser={currentUser} /> : activePanel === "posts" ? <SchoolPosts currentUser={currentUser} /> : (
       <>
     <section><SectionTitle id="students">{lang === "ar" ? "الطلاب المرتبطون بي" : "My students"}</SectionTitle>{data.students.length ? <ul>{data.students.map((student) => <li key={student._id} style={{display:"flex",alignItems:"center",gap:10,marginBlock:8}}><ProfilePhoto imagePath={"/school/profile-photos/students/"+student._id} name={student.firstName} size={64}/><span>{student.firstName} {student.lastName} · {student.admissionNumber} · {student.classroom?.name} {student.classroom?.section}
           <br /><small>{lang === "ar" ? "المصاريف" : "Fees"}: {student.feesStatus === "paid" ? (lang === "ar" ? "✅ مدفوعة بالكامل" : "✅ Paid in full") : student.feesStatus === "partial" ? (lang === "ar" ? `🟡 مدفوعة جزئيًا، المتبقي ${student.feesRemaining}` : `🟡 Partially paid, remaining ${student.feesRemaining}`) : student.feesStatus === "unpaid" ? (lang === "ar" ? `🔴 غير مدفوعة (${student.feesRemaining})` : `🔴 Unpaid (${student.feesRemaining})`) : (lang === "ar" ? "لا توجد فاتورة بعد" : "No invoice yet")}

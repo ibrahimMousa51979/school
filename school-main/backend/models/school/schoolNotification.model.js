@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 // created or a payment is confirmed, plus upcoming calendar events.
 const schoolNotificationSchema = new mongoose.Schema(
   {
-    type: { type: String, enum: ["announcement", "test", "payment", "calendar", "general"], default: "general", index: true },
+    type: { type: String, enum: ["announcement", "test", "course", "payment", "calendar", "general"], default: "general", index: true },
     titleAr: { type: String, trim: true, default: "" },
     titleEn: { type: String, trim: true, default: "" },
     bodyAr: { type: String, trim: true, default: "" },
